@@ -31,9 +31,10 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      /* PERF: tanpa backdrop-filter, jadi dibuat sedikit lebih pekat agar tampilan tetap mirip glass */
       --glass-bg: rgba(7, 11, 20, 0.7);
       --glass-border: rgba(255, 255, 255, 0.14);
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * {
@@ -50,10 +51,9 @@
       max-width: 680px;
       margin-inline: auto;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* Background glow asli (sama seperti sebelumnya), tapi dipasang di layer fixed sendiri
-       supaya tampilannya tetap sama namun scroll tetap ringan */
     body::before {
       content: "";
       position: fixed;
@@ -107,8 +107,7 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      /* PERF: blur pada elemen sticky membuat scroll berat, diganti background pekat */
+      z-index: 60;
       background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -150,7 +149,6 @@
     }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    /* STATUS BADGE: Aktif / Dijeda / Nonaktif / Terputus / Menghubungkan */
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -164,7 +162,7 @@
       background: var(--emerald-soft);
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.32);
-      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
     .status-dot {
       position: relative;
@@ -173,6 +171,7 @@
       border-radius: 50%;
       background: #10b981;
       flex-shrink: 0;
+      transition: background 0.25s ease;
     }
     .status-dot::after {
       content: "";
@@ -216,11 +215,65 @@
     .status-badge.offline .status-dot::after,
     .status-badge.error .status-dot::after { display: none; }
 
+    /* FLOATING GPU-ONLY OVERLAY UNTUK KARTU TOKEN (TANPA REFLOW DAFTAR KOMIK) */
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.62);
+      z-index: 54;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+    }
+    .auth-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+
+    .auth-sheet {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      width: calc(100% - 32px);
+      max-width: 648px;
+      max-height: calc(100dvh - 82px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: var(--radius-lg);
+      z-index: 55;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(-50%, -14px, 0) scale(0.97);
+      transform-origin: top right;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.2s ease,
+        transform 0.32s var(--ease-out-expo),
+        visibility 0s linear 0.32s;
+    }
+    .auth-sheet.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+      transition:
+        opacity 0.2s ease,
+        transform 0.32s var(--ease-out-expo),
+        visibility 0s linear 0s;
+    }
+
     /* KARTU KONEKSI GITHUB API */
     .auth-card {
       padding: 16px;
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.09) 0%, var(--surface) 42%);
-      border-color: rgba(59, 130, 246, 0.28);
+      margin-bottom: 0;
+      background: linear-gradient(180deg, #131f36 0%, var(--surface) 45%);
+      border-color: rgba(59, 130, 246, 0.38);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
     }
     .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
     .auth-icon {
@@ -249,6 +302,7 @@
       background: rgba(100, 116, 139, 0.14);
       color: #94a3b8;
       border: 1px solid rgba(148, 163, 184, 0.28);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
     .auth-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; }
     .auth-state.ok { background: var(--emerald-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.32); }
@@ -300,14 +354,24 @@
       padding: 10px 6px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+      transition: border-color 0.25s ease, transform 0.2s var(--ease-out-expo), background 0.25s ease, box-shadow 0.25s ease;
     }
-    .stat-box:active { transform: scale(0.97); }
+    .stat-box:active { transform: scale(0.95); }
     .stat-box.active {
       border-color: var(--primary);
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.16) 0%, var(--surface) 100%);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.18) 0%, var(--surface) 100%);
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.18);
     }
-    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat-box.stat-pop {
+      animation: statBounce 0.34s var(--ease-spring) both;
+    }
+    @keyframes statBounce {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.2; transition: color 0.2s ease; }
+    .stat-box.active .stat-val { color: #93c5fd; }
     .stat-lbl {
       font-size: 0.67rem;
       font-weight: 600;
@@ -319,7 +383,9 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      transition: color 0.2s ease;
     }
+    .stat-box.active .stat-lbl { color: var(--text-soft); }
 
     /* CARDS & INPUTS */
     .card {
@@ -353,7 +419,7 @@
       padding: 10px 12px;
       border-radius: var(--radius-md);
       font-size: 0.86rem;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     input:focus, textarea:focus {
       outline: none;
@@ -365,13 +431,6 @@
     .row > * { flex: 1; }
 
     /* TOKEN INPUT */
-    .token-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .token-input-wrap input { padding-right: 84px; }
     .token-actions {
       position: absolute;
       right: 6px;
@@ -406,13 +465,13 @@
       cursor: pointer;
       color: #fff;
       background: var(--primary);
-      transition: transform 0.1s, opacity 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+      transition: transform 0.14s var(--ease-out-expo), opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
     }
-    button:active { transform: scale(0.98); }
+    button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
     button.btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
@@ -438,7 +497,7 @@
       border-color: rgba(244, 63, 94, 0.35);
     }
 
-    /* TOMBOL KUNCI TOKEN - EMAS BERCAHAYA */
+    /* TOMBOL KUNCI TOKEN - EMAS BERCAHAYA + ANIMASI AKTIF */
     button.icon-btn.key-btn {
       color: #fbbf24;
       background: rgba(245, 158, 11, 0.12);
@@ -446,15 +505,27 @@
     }
     button.icon-btn.key-btn .icon {
       filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.95));
+      transition: transform 0.32s var(--ease-out-expo), filter 0.25s ease;
     }
     button.icon-btn.key-btn:hover, button.icon-btn.key-btn:active {
       color: #fde68a;
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    button.icon-btn.key-btn.active {
+      color: #fef08a;
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
+    }
+    button.icon-btn.key-btn.active .icon {
+      transform: rotate(-22deg) scale(1.08);
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 1));
     }
 
-    /* NAV TABS */
+    /* NAV TABS DENGAN SLIDING INDICATOR */
     .tabs {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
@@ -464,7 +535,22 @@
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
+    .tab-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 22px) / 3);
+      border-radius: 10px;
+      background: var(--primary);
+      box-shadow: 0 3px 10px var(--primary-glow);
+      transition: transform 0.34s var(--ease-out-expo), width 0.34s var(--ease-out-expo);
+      pointer-events: none;
+      z-index: 0;
+    }
     .tab {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -475,12 +561,132 @@
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.15s;
+      user-select: none;
+      transition: color 0.24s ease, transform 0.14s var(--ease-out-expo);
     }
+    .tab:active { transform: scale(0.96); }
     .tab.active {
-      background: var(--primary);
       color: #fff;
-      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+
+    /* ANIMASI PERPINDAHAN TAB */
+    .tab-panel.tab-enter-right {
+      animation: tabSlideInRight 0.3s var(--ease-out-expo) both;
+    }
+    .tab-panel.tab-enter-left {
+      animation: tabSlideInLeft 0.3s var(--ease-out-expo) both;
+    }
+    @keyframes tabSlideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes tabSlideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* ANIMASI STAGGERED & DIRECTIONAL UNTUK KARTU KOMIK SAAT FILTER / TYPE / SORT BERUBAH */
+    .manga-list.anim-slide-right .manga-card,
+    .manga-grid.anim-slide-right .grid-card {
+      animation: cardSlideRight 0.36s var(--ease-out-expo) both;
+      animation-delay: calc(min(var(--i, 0), 12) * 24ms);
+    }
+    .manga-list.anim-slide-left .manga-card,
+    .manga-grid.anim-slide-left .grid-card {
+      animation: cardSlideLeft 0.36s var(--ease-out-expo) both;
+      animation-delay: calc(min(var(--i, 0), 12) * 24ms);
+    }
+    .manga-list.anim-filter-up .manga-card,
+    .manga-grid.anim-filter-up .grid-card {
+      animation: cardFilterUp 0.36s var(--ease-out-expo) both;
+      animation-delay: calc(min(var(--i, 0), 12) * 24ms);
+    }
+    .manga-list.anim-sort .manga-card,
+    .manga-grid.anim-sort .grid-card {
+      animation: cardSortIn 0.38s var(--ease-out-expo) both;
+      animation-delay: calc(min(var(--i, 0), 12) * 26ms);
+    }
+    .manga-list.anim-slide-right .empty-state,
+    .manga-grid.anim-slide-right .empty-state {
+      animation: cardSlideRight 0.32s var(--ease-out-expo) both;
+    }
+    .manga-list.anim-slide-left .empty-state,
+    .manga-grid.anim-slide-left .empty-state {
+      animation: cardSlideLeft 0.32s var(--ease-out-expo) both;
+    }
+    .manga-list.anim-filter-up .empty-state,
+    .manga-grid.anim-filter-up .empty-state,
+    .manga-list.anim-sort .empty-state,
+    .manga-grid.anim-sort .empty-state {
+      animation: cardFilterUp 0.32s var(--ease-out-expo) both;
+    }
+
+    @keyframes cardSlideRight {
+      from {
+        opacity: 0;
+        transform: translateX(20px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes cardSlideLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes cardFilterUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes cardSortIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.965);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ANIMASI HALUS UNTUK SEARCH RESULT DI TAB TAMBAH */
+    .list-fade-in {
+      animation: listSoftFade 0.28s var(--ease-out-expo) both;
+    }
+    @keyframes listSoftFade {
+      from {
+        opacity: 0.25;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* SEARCH & CUSTOM DROPDOWN TOOLBAR */
@@ -495,7 +701,9 @@
       transform: translateY(-50%);
       color: var(--muted);
       pointer-events: none;
+      transition: color 0.2s ease;
     }
+    .search-wrap input:focus ~ .search-icon { color: var(--primary); }
     .search-wrap input {
       padding-left: 36px;
       padding-right: 34px;
@@ -505,16 +713,24 @@
       position: absolute;
       right: 8px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translateY(-50%) scale(0.7);
       width: 22px;
       height: 22px;
       border-radius: 50%;
       background: var(--surface-3);
       color: var(--text-soft);
       padding: 0;
-      display: none;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-out-expo), background 0.15s ease;
     }
-    .search-clear.show { display: grid; place-items: center; }
+    .search-clear.show {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+      pointer-events: auto;
+    }
 
     .filter-toolbar {
       display: flex;
@@ -546,7 +762,23 @@
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s var(--ease-out-expo);
+    }
+    .cs-trigger:active { transform: scale(0.98); }
+    .cs-trigger.cs-picked {
+      animation: csPickedPulse 0.36s var(--ease-out-expo);
+    }
+    @keyframes csPickedPulse {
+      0% {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+        transform: scale(0.985);
+      }
+      100% {
+        border-color: var(--border-strong);
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+        transform: scale(1);
+      }
     }
     .custom-select.in-card .cs-trigger {
       background: var(--bg);
@@ -569,7 +801,7 @@
     }
     .cs-chevron {
       color: var(--muted);
-      transition: transform 0.18s ease;
+      transition: transform 0.24s var(--ease-out-expo), color 0.2s ease;
     }
     .custom-select.open .cs-chevron {
       transform: rotate(180deg);
@@ -587,17 +819,29 @@
       padding: 5px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
       z-index: 70;
-      display: none;
-      animation: dropFade 0.14s ease-out;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top center;
+      pointer-events: none;
+      transition:
+        opacity 0.2s ease,
+        transform 0.24s var(--ease-out-expo),
+        visibility 0s linear 0.24s;
     }
     .custom-select.align-right .cs-menu {
       left: auto;
       right: 0;
     }
-    .custom-select.open .cs-menu { display: block; }
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .custom-select.open .cs-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition:
+        opacity 0.2s ease,
+        transform 0.24s var(--ease-out-expo),
+        visibility 0s linear 0s;
     }
     .cs-opt {
       display: flex;
@@ -610,16 +854,18 @@
       font-weight: 500;
       color: var(--text-soft);
       cursor: pointer;
-      transition: background 0.12s, color 0.12s;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
     }
     .cs-opt:hover { background: var(--surface-3); color: #fff; }
+    .cs-opt:active { transform: scale(0.98); }
     .cs-opt.selected { background: var(--primary-soft); color: #60a5fa; font-weight: 600; }
     .cs-opt-left { display: flex; align-items: center; gap: 8px; }
-    .cs-check { opacity: 0; color: #60a5fa; }
+    .cs-check { opacity: 0; color: #60a5fa; transition: opacity 0.15s ease; }
     .cs-opt.selected .cs-check { opacity: 1; }
 
-    /* VIEW MODE TOGGLE (LIST / GRID) */
+    /* VIEW MODE TOGGLE (LIST / GRID) DENGAN SLIDING INDICATOR */
     .view-switch {
+      position: relative;
       display: flex;
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -628,22 +874,40 @@
       gap: 2px;
       flex-shrink: 0;
     }
+    .view-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: 30px;
+      border-radius: 7px;
+      background: var(--primary);
+      box-shadow: 0 2px 6px var(--primary-glow);
+      transition: transform 0.28s var(--ease-out-expo);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .view-switch.is-grid .view-indicator {
+      transform: translateX(32px);
+    }
     .view-btn {
+      position: relative;
+      z-index: 1;
       width: 30px;
       height: 28px;
       padding: 0;
       border-radius: 7px;
       background: transparent;
       color: var(--muted);
+      transition: color 0.22s ease, transform 0.14s ease;
     }
     .view-btn.active {
-      background: var(--primary);
       color: #fff;
-      box-shadow: 0 2px 6px var(--primary-glow);
     }
 
-    /* TYPE FILTER PILLS */
+    /* TYPE FILTER PILLS DENGAN SLIDING INDICATOR */
     .pills {
+      position: relative;
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -652,7 +916,22 @@
       scrollbar-width: none;
     }
     .pills::-webkit-scrollbar { display: none; }
+    .pill-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: calc(100% - 4px);
+      border-radius: 99px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.18);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.34s var(--ease-out-expo), width 0.34s var(--ease-out-expo), opacity 0.2s ease;
+    }
     .pill {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -660,17 +939,19 @@
       border-radius: 99px;
       font-size: 0.75rem;
       font-weight: 600;
-      background: var(--surface);
+      background: rgba(17, 24, 39, 0.65);
       border: 1px solid var(--border);
       color: var(--muted);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s;
+      user-select: none;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.14s var(--ease-out-expo);
     }
+    .pill:active { transform: scale(0.95); }
     .pill.active {
-      background: var(--primary-soft);
+      background: transparent;
       color: #60a5fa;
-      border-color: rgba(59, 130, 246, 0.45);
+      border-color: transparent;
     }
 
     /* BADGES */
@@ -752,7 +1033,6 @@
     }
     .manga-card:hover { border-color: var(--border-strong); }
 
-   
     .cover-wrap {
       width: 68px;
       height: 97px;
@@ -837,15 +1117,13 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      /* PERF: shadow besar pada banyak kartu sangat mahal saat scroll, dikecilkan */
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       transition: transform 0.14s, border-color 0.15s;
-      /* PERF: kartu di luar layar tidak dirender sampai mendekati viewport */
       content-visibility: auto;
       contain-intrinsic-size: auto 330px;
     }
     .grid-card:hover { border-color: var(--border-strong); }
-   
+
     .grid-poster {
       position: relative;
       width: 100%;
@@ -913,7 +1191,6 @@
       z-index: 2;
     }
 
-
     @media (hover: hover) {
       .manga-card:hover .cover-wrap::after,
       .grid-card:hover .grid-poster::after {
@@ -932,8 +1209,6 @@
     }
 
     /* ANIMASI ZOOM HALUS PADA COVER (LANGSUNG KEMBALI) */
-    /* PERF: will-change: transform dihapus (membuat ratusan layer GPU permanen); animasi tetap jalan */
-
     @media (hover: hover) {
       .manga-card:hover .cover-wrap img,
       .grid-card:hover .grid-cover-img {
@@ -952,7 +1227,18 @@
       100% { transform: scale(1); }
     }
 
-    /* Elemen glass: transparan sedikit gelap (PERF: backdrop-filter dihapus) */
+    /* NONAKTIFKAN EFEK BLING & ZOOM COVER JIKA DIMATIKAN DI SETTINGS */
+    body.no-cover-anim .cover-wrap::after,
+    body.no-cover-anim .grid-poster::after {
+      display: none !important;
+      animation: none !important;
+    }
+    body.no-cover-anim .cover-wrap img,
+    body.no-cover-anim .grid-cover-img {
+      animation: none !important;
+      transform: none !important;
+    }
+
     .grid-type-pill {
       display: inline-flex;
       align-items: center;
@@ -1047,7 +1333,7 @@
     .grid-title a { color: #fff; text-decoration: none; pointer-events: auto; }
     .grid-title a:hover { color: #93c5fd; }
 
-    /* GRID FOOTER: BARIS 1 (CHAPTER + WAKTU), BARIS 2 (GROUP SCANLATOR) */
+    /* GRID FOOTER */
     .grid-body {
       padding: 9px 10px 10px;
       display: flex;
@@ -1119,6 +1405,7 @@
       border-bottom: 1px solid var(--border);
     }
     .switch-row:last-of-type { border-bottom: none; margin-bottom: 12px; }
+    .switch-row.no-bottom-gap:last-of-type { margin-bottom: 0; padding-bottom: 4px; }
     .switch-left {
       display: flex;
       align-items: flex-start;
@@ -1137,6 +1424,7 @@
       margin-top: 2px;
     }
     .switch-icon.warn { color: var(--amber); }
+    .switch-icon.violet { color: #a78bfa; }
     .switch-title { font-size: 0.87rem; font-weight: 600; color: var(--text); }
     .switch-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .toggle {
@@ -1153,7 +1441,7 @@
       inset: 0;
       background-color: var(--surface-3);
       border: 1px solid var(--border-strong);
-      transition: 0.2s;
+      transition: background-color 0.24s ease, border-color 0.24s ease;
       border-radius: 99px;
     }
     .slider:before {
@@ -1164,7 +1452,7 @@
       left: 2px;
       bottom: 2px;
       background-color: #cbd5e1;
-      transition: 0.2s;
+      transition: transform 0.26s var(--ease-out-expo), background-color 0.24s ease;
       border-radius: 50%;
     }
     .toggle input:checked + .slider { background-color: var(--emerald); border-color: var(--emerald); }
@@ -1176,15 +1464,22 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 6, 14, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       z-index: 100;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
     .modal-card {
       width: 100%;
       max-width: 380px;
@@ -1193,11 +1488,14 @@
       border-radius: 18px;
       padding: 18px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
-      animation: modalPop 0.16s ease-out;
+      opacity: 0;
+      transform: scale(0.93) translateY(10px);
+      will-change: transform, opacity;
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-out-expo);
     }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: scale(1); }
+    .modal-backdrop.open .modal-card {
+      opacity: 1;
+      transform: scale(1) translateY(0);
     }
     .modal-head {
       display: flex;
@@ -1247,7 +1545,7 @@
       position: fixed;
       bottom: 22px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 16px, 0) scale(0.96);
       background: #1e293b;
       border: 1px solid var(--border-strong);
       color: #fff;
@@ -1256,11 +1554,29 @@
       font-size: 0.82rem;
       font-weight: 600;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-      display: none;
+      display: flex;
       align-items: center;
       gap: 8px;
       z-index: 120;
       max-width: 92%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.24s ease,
+        transform 0.3s var(--ease-out-expo),
+        visibility 0s linear 0.3s;
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0) scale(1);
+      pointer-events: auto;
+      transition:
+        opacity 0.24s ease,
+        transform 0.3s var(--ease-out-expo),
+        visibility 0s linear 0s;
     }
     .toast.err { background: #7f1d1d; border-color: rgba(248, 113, 113, 0.4); }
     .toast.ok { background: #064e3b; border-color: rgba(52, 211, 153, 0.4); }
@@ -1288,15 +1604,16 @@
         <span class="status-dot"></span>
         <span id="botStateText">Nonaktif</span>
       </div>
-      <button type="button" class="icon-btn key-btn" style="width:34px;height:34px" title="Konfigurasi GitHub Token" onclick="toggleAuth()">
+      <button type="button" class="icon-btn key-btn" id="btnAuthToggle" style="width:34px;height:34px" title="Konfigurasi GitHub Token" onclick="toggleAuth()">
         <svg class="icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
       </button>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- AUTH CARD -->
-    <section class="card auth-card hidden" id="authCard">
+  <!-- AUTH FLOATING SHEET (GPU TRANSFORM/OPACITY ONLY, ZERO PAGE REFLOW) -->
+  <div class="auth-backdrop" id="authBackdrop" onclick="setAuthOpen(false)"></div>
+  <div class="auth-sheet" id="authSheet" role="dialog" aria-label="Koneksi GitHub API">
+    <section class="card auth-card" id="authCard">
       <div class="auth-head">
         <div class="auth-icon">
           <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/></svg>
@@ -1358,7 +1675,9 @@
         </button>
       </div>
     </section>
+  </div>
 
+  <main class="wrap">
     <!-- STATS SUMMARY -->
     <section class="stats-grid">
       <div class="stat-box active" id="stat-all" onclick="quickTypeStat('all')">
@@ -1392,23 +1711,24 @@
     </section>
 
     <!-- NAVIGATION TABS -->
-    <nav class="tabs">
-      <div class="tab active" onclick="switchTab('list', this)">
+    <nav class="tabs" id="navTabs">
+      <div class="tab-indicator" id="tabIndicator"></div>
+      <div class="tab active" data-tab="list" onclick="switchTab('list', this)">
         <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>Daftar (<span id="countBadge">0</span>)</span>
       </div>
-      <div class="tab" onclick="switchTab('add', this)">
+      <div class="tab" data-tab="add" onclick="switchTab('add', this)">
         <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         <span>Tambah</span>
       </div>
-      <div class="tab" onclick="switchTab('settings', this)">
+      <div class="tab" data-tab="settings" onclick="switchTab('settings', this)">
         <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Settings</span>
       </div>
     </nav>
 
     <!-- TAB 1: LIST -->
-    <section id="tab-list">
+    <section id="tab-list" class="tab-panel">
       <div class="card" style="padding:12px">
         <div class="row">
           <button type="button" class="btn-emerald" id="btnRun" onclick="triggerRun()">
@@ -1436,7 +1756,8 @@
       <div class="filter-toolbar">
         <div class="custom-select" id="ddSort"></div>
         <div class="custom-select align-right" id="ddStatus"></div>
-        <div class="view-switch">
+        <div class="view-switch" id="viewSwitch">
+          <div class="view-indicator" id="viewIndicator"></div>
           <button type="button" class="view-btn active" id="btnViewList" title="Tampilan List" onclick="setViewMode('list')">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           </button>
@@ -1446,8 +1767,9 @@
         </div>
       </div>
 
-      <!-- TYPE FILTER PILLS -->
+      <!-- TYPE FILTER PILLS DENGAN SLIDING INDICATOR -->
       <div class="pills" id="typePills">
+        <div class="pill-indicator" id="pillIndicator"></div>
         <div class="pill active" data-type="all" onclick="setTypeFilter('all', this)">
           <svg class="icon icon-xs" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           <span>Semua Tipe</span>
@@ -1472,7 +1794,7 @@
     </section>
 
     <!-- TAB 2: ADD -->
-    <section id="tab-add" class="hidden">
+    <section id="tab-add" class="tab-panel hidden">
       <div class="card">
         <div class="card-header">
           <div class="card-title">
@@ -1506,7 +1828,7 @@
     </section>
 
     <!-- TAB 3: SETTINGS -->
-    <section id="tab-settings" class="hidden">
+    <section id="tab-settings" class="tab-panel hidden">
       <div class="card">
         <div class="card-header">
           <div class="card-title">
@@ -1567,6 +1889,32 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span>Simpan Pengaturan</span>
         </button>
+      </div>
+
+      <!-- PENGATURAN TAMPILAN & ANIMASI COVER -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:4px">
+          <div class="card-title">
+            <svg class="icon" style="color:#a78bfa" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>Tampilan &amp; Animasi</span>
+          </div>
+        </div>
+
+        <div class="switch-row no-bottom-gap">
+          <div class="switch-left">
+            <div class="switch-icon violet">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            </div>
+            <div>
+              <div class="switch-title">Efek Kilau &amp; Zoom Cover</div>
+              <div class="switch-desc">Animasi garis cahaya putih dan zoom halus saat cover disentuh atau diarahkan</div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="setCoverAnim" checked onchange="toggleCoverAnim(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
     </section>
   </main>
@@ -1651,7 +1999,6 @@
     other: { label: 'Komik', cls: 'type-other', flag: null }
   };
 
-  /* WARNA DOT STATUS LEBIH TERANG */
   const STATUS_MAP = {
     ongoing: { label: 'Ongoing', cls: 'st-ongoing', dot: '#22ff88' },
     completed: { label: 'Tamat', cls: 'st-completed', dot: '#38bdf8' },
@@ -1675,17 +2022,92 @@
     checkCircle: '<svg class="icon icon-sm" style="color:#4ade80" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
   };
 
+  const TAB_ORDER = ['list', 'add', 'settings'];
+  const TYPE_ORDER = ['all', 'ja', 'ko', 'zh'];
+  let activeTabName = 'list';
+
   let stateData = { meta: {}, seen: {} };
   let liveFeedMap = {};
   let isSyncingFeed = false;
   let linksRaw = '';
   let configData = { lang: 'id', dailyHeartbeat: true, paused: false, intervalMinutes: 10 };
-  let connState = 'offline'; // offline | checking | connected | disabled | error
+  let connState = 'offline';
   let activeTypeFilter = 'all';
   let currentSort = 'latest';
   let currentStatus = 'all';
   let viewMode = localStorage.getItem('view_mode') || 'list';
+  let coverAnimEnabled = localStorage.getItem('cover_anim') !== '0';
   let pendingDeleteId = null;
+  let searchDebounceTimer = null;
+  let lastListSignature = '';
+  let workflowPollTimer = null;
+  let latestCompletedRun = null;
+  let latestActiveRun = null;
+
+  function triggerSoftFade(el) {
+    if (!el) return;
+    el.classList.remove('list-fade-in');
+    void el.offsetWidth;
+    el.classList.add('list-fade-in');
+    clearTimeout(el._fadeTimer);
+    el._fadeTimer = setTimeout(() => el.classList.remove('list-fade-in'), 300);
+  }
+
+  function animateMangaCards(mode = 'filter-up') {
+    const container = document.getElementById('mangaList');
+    if (!container) return;
+    const classes = ['anim-slide-right', 'anim-slide-left', 'anim-filter-up', 'anim-sort'];
+    container.classList.remove(...classes);
+    void container.offsetWidth;
+    const targetCls = 'anim-' + mode;
+    container.classList.add(targetCls);
+    clearTimeout(container._cardAnimTimer);
+    container._cardAnimTimer = setTimeout(() => {
+      container.classList.remove(...classes);
+    }, 700);
+  }
+
+  function pulseTrigger(containerId) {
+    const trig = document.querySelector(`#${containerId} .cs-trigger`);
+    if (!trig) return;
+    trig.classList.remove('cs-picked');
+    void trig.offsetWidth;
+    trig.classList.add('cs-picked');
+    clearTimeout(trig._pickTimer);
+    trig._pickTimer = setTimeout(() => trig.classList.remove('cs-picked'), 380);
+  }
+
+  function updatePillIndicator(pillEl, shouldScroll = false) {
+    const indicator = document.getElementById('pillIndicator');
+    if (!indicator) return;
+    if (!pillEl) pillEl = document.querySelector(`.pill[data-type="${activeTypeFilter}"]`);
+    if (!pillEl || pillEl.offsetWidth === 0) return;
+    indicator.style.width = `${pillEl.offsetWidth}px`;
+    indicator.style.transform = `translateX(${pillEl.offsetLeft}px)`;
+    if (shouldScroll) {
+      pillEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }
+
+  function applyCoverAnimState(enabled, showToast = false) {
+    coverAnimEnabled = Boolean(enabled);
+    localStorage.setItem('cover_anim', coverAnimEnabled ? '1' : '0');
+    document.body.classList.toggle('no-cover-anim', !coverAnimEnabled);
+    const toggleEl = document.getElementById('setCoverAnim');
+    if (toggleEl) toggleEl.checked = coverAnimEnabled;
+    if (!coverAnimEnabled) {
+      document.querySelectorAll('.cover-wrap.bling, .grid-poster.bling').forEach(el => {
+        el.classList.remove('bling');
+      });
+    }
+    if (showToast) {
+      toast(coverAnimEnabled ? 'Efek kilau & zoom cover diaktifkan' : 'Efek kilau & zoom cover dinonaktifkan', 'ok');
+    }
+  }
+
+  function toggleCoverAnim(enabled) {
+    applyCoverAnimState(enabled, true);
+  }
 
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -1736,13 +2158,21 @@
     return `${Math.floor(month / 12)} thn lalu`;
   }
 
+  function formatWibTime(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+  }
+
   function toast(msg, type = 'info') {
     const el = document.getElementById('toast');
     el.className = 'toast' + (type === 'err' ? ' err' : type === 'ok' ? ' ok' : '');
     el.textContent = msg;
-    el.style.display = 'flex';
+    void el.offsetWidth;
+    el.classList.add('show');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.style.display = 'none', 3200);
+    el._t = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
   function toBase64(str) {
@@ -1889,10 +2319,12 @@
   function selectCustomOption(id, val, ev) {
     ev.stopPropagation();
     const target = document.getElementById(id);
+    const changed = target._value !== val;
     target._value = val;
     target.classList.remove('open');
     target._render();
-    if (target._onChange) target._onChange(val);
+    pulseTrigger(id);
+    if (target._onChange) target._onChange(val, changed);
   }
 
   document.addEventListener('click', () => {
@@ -1909,6 +2341,7 @@
     ], currentSort, (val) => {
       currentSort = val;
       renderList();
+      animateMangaCards('sort');
     });
 
     buildCustomSelect('ddStatus', [
@@ -1921,6 +2354,7 @@
     ], currentStatus, (val) => {
       currentStatus = val;
       renderList();
+      animateMangaCards('filter-up');
     });
 
     buildCustomSelect('ddLang', [
@@ -1975,68 +2409,160 @@
     };
   }
 
+  function setAuthOpen(open) {
+    const sheet = document.getElementById('authSheet');
+    const backdrop = document.getElementById('authBackdrop');
+    const btn = document.getElementById('btnAuthToggle');
+    if (!sheet) return;
+    sheet.classList.toggle('open', open);
+    if (backdrop) backdrop.classList.toggle('open', open);
+    if (btn) btn.classList.toggle('active', open);
+  }
+
   function toggleAuth() {
-    document.getElementById('authCard').classList.toggle('hidden');
+    const sheet = document.getElementById('authSheet');
+    const willOpen = !sheet.classList.contains('open');
+    setAuthOpen(willOpen);
   }
 
   function saveAuth() {
     localStorage.setItem('gh_owner', document.getElementById('cfgOwner').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('cfgRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('cfgToken').value.trim());
-    document.getElementById('authCard').classList.add('hidden');
+    setAuthOpen(false);
     toast('Token GitHub tersimpan', 'ok');
     loadAll();
   }
 
-  function switchTab(name, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    ['list', 'add', 'settings'].forEach(t => {
-      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
-    });
+  function updateTabIndicator(tabEl) {
+    const indicator = document.getElementById('tabIndicator');
+    if (!indicator || !tabEl) return;
+    indicator.style.width = `${tabEl.offsetWidth}px`;
+    indicator.style.transform = `translateX(${tabEl.offsetLeft - 5}px)`;
   }
 
+  function switchTab(name, el) {
+    if (!el) el = document.querySelector(`.tab[data-tab="${name}"]`);
+    const prevIdx = TAB_ORDER.indexOf(activeTabName);
+    const nextIdx = TAB_ORDER.indexOf(name);
+    const isSame = activeTabName === name;
+    activeTabName = name;
+
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (el) {
+      el.classList.add('active');
+      updateTabIndicator(el);
+    }
+
+    TAB_ORDER.forEach(t => {
+      const sec = document.getElementById('tab-' + t);
+      if (!sec) return;
+      if (t !== name) {
+        sec.classList.add('hidden');
+        sec.classList.remove('tab-enter-left', 'tab-enter-right');
+      } else {
+        sec.classList.remove('hidden');
+        if (!isSame) {
+          sec.classList.remove('tab-enter-left', 'tab-enter-right');
+          void sec.offsetWidth;
+          const animCls = nextIdx >= prevIdx ? 'tab-enter-right' : 'tab-enter-left';
+          sec.classList.add(animCls);
+          clearTimeout(sec._animTimer);
+          sec._animTimer = setTimeout(() => {
+            sec.classList.remove('tab-enter-left', 'tab-enter-right');
+          }, 320);
+        }
+      }
+    });
+
+    if (name === 'list') {
+      requestAnimationFrame(() => updatePillIndicator(null, false));
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    const curTab = document.querySelector(`.tab[data-tab="${activeTabName}"]`);
+    if (curTab) updateTabIndicator(curTab);
+    updatePillIndicator(null, false);
+  });
+
   function setViewMode(mode) {
+    const changed = viewMode !== mode;
     viewMode = mode;
     localStorage.setItem('view_mode', mode);
     document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
     document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
+    const sw = document.getElementById('viewSwitch');
+    if (sw) sw.classList.toggle('is-grid', mode === 'grid');
     renderList();
+    if (changed) animateMangaCards('filter-up');
   }
 
-  function setTypeFilter(type, el) {
+  function setTypeFilter(type, el, fromStat = false) {
+    if (!el) el = document.querySelector(`.pill[data-type="${type}"]`);
+    const prevIdx = TYPE_ORDER.indexOf(activeTypeFilter);
+    const nextIdx = TYPE_ORDER.indexOf(type);
+    const changed = activeTypeFilter !== type;
+
     activeTypeFilter = type;
     document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    if (el) el.classList.add('active');
-    syncStatsHighlight();
+    if (el) {
+      el.classList.add('active');
+      updatePillIndicator(el, fromStat);
+    }
+
+    syncStatsHighlight(type, true);
     renderList();
+
+    if (changed) {
+      const dir = nextIdx >= prevIdx ? 'slide-right' : 'slide-left';
+      animateMangaCards(dir);
+    } else {
+      animateMangaCards('filter-up');
+    }
   }
 
   function quickTypeStat(type) {
     const pill = document.querySelector(`.pill[data-type="${type}"]`);
-    setTypeFilter(type, pill);
+    setTypeFilter(type, pill, true);
   }
 
-  function syncStatsHighlight() {
+  function syncStatsHighlight(popKey = null, doPop = false) {
     ['all', 'ja', 'ko', 'zh'].forEach(k => {
       const box = document.getElementById('stat-' + k);
-      if (box) box.classList.toggle('active', activeTypeFilter === k);
+      if (!box) return;
+      box.classList.toggle('active', activeTypeFilter === k);
+      if (doPop && popKey === k) {
+        box.classList.remove('stat-pop');
+        void box.offsetWidth;
+        box.classList.add('stat-pop');
+        clearTimeout(box._popTimer);
+        box._popTimer = setTimeout(() => box.classList.remove('stat-pop'), 360);
+      }
     });
   }
 
+  /* ---------- SEARCH ANTI-FLICKER ---------- */
   function onSearchInput() {
     const val = document.getElementById('filterInput').value;
     document.getElementById('btnClearSearch').classList.toggle('show', val.length > 0);
-    renderList();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      renderList({ isTyping: true });
+    }, 160);
   }
 
   function clearSearch() {
+    clearTimeout(searchDebounceTimer);
     document.getElementById('filterInput').value = '';
     document.getElementById('btnClearSearch').classList.remove('show');
+    lastListSignature = '';
     renderList();
+    animateMangaCards('filter-up');
   }
 
   function resetAllFilters() {
+    clearTimeout(searchDebounceTimer);
     activeTypeFilter = 'all';
     currentStatus = 'all';
     currentSort = 'latest';
@@ -2044,9 +2570,13 @@
     document.getElementById('btnClearSearch').classList.remove('show');
     document.getElementById('ddStatus').setValue('all');
     document.getElementById('ddSort').setValue('latest');
-    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.type === 'all'));
-    syncStatsHighlight();
+    const allPill = document.querySelector('.pill[data-type="all"]');
+    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === allPill));
+    updatePillIndicator(allPill, true);
+    syncStatsHighlight('all', true);
+    lastListSignature = '';
     renderList();
+    animateMangaCards('filter-up');
   }
 
   /* ---------- GITHUB & MANGADEX API ---------- */
@@ -2228,6 +2758,9 @@
     liveFeedMap = {};
     stateData = { meta: {}, seen: {} };
     linksRaw = '';
+    latestCompletedRun = null;
+    latestActiveRun = null;
+    lastListSignature = '';
     refreshBotBadge();
     document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
     document.getElementById('lastRunInfo').textContent = '';
@@ -2236,12 +2769,53 @@
     toast('Token dihapus dari perangkat', 'ok');
   }
 
+  function applyWorkflowRunsList(runs) {
+    if (!Array.isArray(runs) || !runs.length) return;
+    latestActiveRun = runs[0];
+    const completed = runs.find(r => r.status === 'completed');
+    if (completed) {
+      latestCompletedRun = completed;
+    }
+    updateWorkflowRunBanner(latestActiveRun);
+    updateHeaderStatus();
+  }
+
+  function getEffectiveLastCheckedIso() {
+    const stateTs = stateData?.lastCheckedAt ? new Date(stateData.lastCheckedAt).getTime() : 0;
+    const runIso = latestCompletedRun
+      ? (latestCompletedRun.updated_at || latestCompletedRun.run_started_at || latestCompletedRun.created_at)
+      : null;
+    const runTs = runIso ? new Date(runIso).getTime() : 0;
+
+    if (Number.isFinite(runTs) && runTs > stateTs) {
+      return runIso;
+    }
+    if (Number.isFinite(stateTs) && stateTs > 0) {
+      return stateData.lastCheckedAt;
+    }
+    return runIso || null;
+  }
+
   function updateHeaderStatus() {
     refreshBotBadge();
-    const lastCek = stateData.lastCheckedAt
-      ? new Date(stateData.lastCheckedAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB'
-      : 'Belum pernah';
+    const effectiveIso = getEffectiveLastCheckedIso();
+    const lastCek = effectiveIso ? formatWibTime(effectiveIso) : 'Belum pernah';
     document.getElementById('statusBar').textContent = `Cek terakhir: ${lastCek} • ${(configData.lang || 'id').toUpperCase()}`;
+  }
+
+  function updateWorkflowRunBanner(runObj) {
+    if (!runObj) return;
+    let st = runObj.status;
+    if (runObj.status === 'completed') {
+      st = runObj.conclusion === 'success' ? 'Sukses' : (runObj.conclusion || 'Selesai');
+    } else if (runObj.status === 'in_progress') {
+      st = 'Sedang berjalan...';
+    } else if (runObj.status === 'queued') {
+      st = 'Dalam antrean...';
+    }
+    const runTimeStr = formatWibTime(runObj.updated_at || runObj.created_at);
+    document.getElementById('lastRunInfo').textContent =
+      `Workflow Run #${runObj.run_number} • ${st}${runTimeStr ? ` (${runTimeStr})` : ''}`;
   }
 
   function updateStats() {
@@ -2267,7 +2841,7 @@
     document.getElementById('cfgToken').value = token;
 
     if (!token) {
-      document.getElementById('authCard').classList.remove('hidden');
+      setAuthOpen(true);
       document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
       connState = 'offline';
       refreshBotBadge();
@@ -2284,7 +2858,7 @@
         ghApi('/contents/mangadex_links.txt'),
         ghApi('/contents/watcher_state.json'),
         ghApi('/contents/watcher_config.json'),
-        ghApi('/actions/runs?per_page=1'),
+        ghApi('/actions/runs?per_page=3'),
         ghApi('/actions/workflows/watcher.yml').catch(() => null)
       ]);
 
@@ -2298,18 +2872,16 @@
       document.getElementById('setHeartbeat').checked = configData.dailyHeartbeat !== false;
       document.getElementById('setPaused').checked = Boolean(configData.paused);
 
-      updateHeaderStatus();
+      if (runsRes?.workflow_runs?.length) {
+        applyWorkflowRunsList(runsRes.workflow_runs);
+      } else {
+        updateHeaderStatus();
+      }
       updateStats();
 
-      if (runsRes?.workflow_runs?.[0]) {
-        const r = runsRes.workflow_runs[0];
-        const st = r.status === 'completed'
-          ? (r.conclusion === 'success' ? 'Sukses' : r.conclusion)
-          : r.status;
-        document.getElementById('lastRunInfo').textContent = `Workflow Run #${r.run_number} • Status: ${st}`;
-      }
-
+      lastListSignature = '';
       renderList();
+      animateMangaCards('filter-up');
       await hydrateMissingOnly(parseTrackedIds().map(x => x.id));
       if (manual) toast('Daftar & status diperbarui', 'ok');
     } catch (e) {
@@ -2336,7 +2908,7 @@
     return items;
   }
 
-  function renderList() {
+  function renderList(opts = {}) {
     const rawList = parseTrackedIds();
     updateStats();
 
@@ -2395,8 +2967,26 @@
       return 0;
     });
 
+    /* Cegah DOM rebuild & kedipan jika hasil filter saat mengetik tidak berubah */
+    const sig = [
+      viewMode,
+      targetLangUpper,
+      isSyncingFeed ? '1' : '0',
+      filtered.length === 0 ? 'empty' : filtered.map(item => {
+        const m = stateData.meta?.[item.id] || {};
+        const latest = getLatestInfo(item.id);
+        return `${item.id}:${m.title || ''}:${m.status || ''}:${m.origLang || ''}:${latest?.chNum || ''}:${latest?.ts || 0}:${latest?.group || ''}`;
+      }).join('|')
+    ].join('::');
+
+    if (opts.isTyping && sig === lastListSignature) {
+      return;
+    }
+    lastListSignature = sig;
+
     const container = document.getElementById('mangaList');
-    container.className = viewMode === 'grid' ? 'manga-grid' : 'manga-list';
+    container.classList.remove('manga-grid', 'manga-list');
+    container.classList.add(viewMode === 'grid' ? 'manga-grid' : 'manga-list');
 
     if (!filtered.length) {
       container.style.display = 'block';
@@ -2461,13 +3051,12 @@
             </div>
           `;
 
-        /* PERF: glow dikurangi dari 2 lapis shadow menjadi 1 lapis */
         const statusDotHtml = st
           ? `<span class="grid-status-dot" title="${esc(st.label)}"><i style="background:${st.dot};box-shadow:0 0 8px ${st.dot}, 0 0 14px ${st.dot}"></i></span>`
           : '';
 
         return `
-          <article class="grid-card ${isFresh ? 'is-recent' : ''}">
+          <article class="grid-card ${isFresh ? 'is-recent' : ''}" style="--i:${index}">
             <div class="grid-poster">
               <img class="grid-cover-img" src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgErr(this)" />
               <div class="grid-gradient"></div>
@@ -2541,7 +3130,7 @@
       }
 
       return `
-        <article class="manga-card ${isFresh ? 'is-recent' : ''}">
+        <article class="manga-card ${isFresh ? 'is-recent' : ''}" style="--i:${index}">
           <div class="cover-wrap">
             <img src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgErr(this)" />
             <span class="rank-tag">#${index + 1}</span>
@@ -2629,6 +3218,7 @@
       });
       await saveLinksFile(kept.join('\n'), `web: remove ${targetId.slice(0, 8)}`);
       closeConfirmModal();
+      animateMangaCards('filter-up');
       toast('Komik berhasil dihapus dari daftar', 'ok');
     } catch (e) {
       toast(e.message, 'err');
@@ -2651,6 +3241,7 @@
       body: JSON.stringify(body)
     });
     linksRaw = newContent;
+    lastListSignature = '';
     renderList();
   }
 
@@ -2716,6 +3307,7 @@
     if (!q) return;
     const box = document.getElementById('searchResults');
     box.innerHTML = '<div class="empty-state" style="padding:18px">Mencari di MangaDex...</div>';
+    triggerSoftFade(box);
     try {
       const qs = new URLSearchParams();
       qs.append('title', q);
@@ -2728,6 +3320,7 @@
       const tracked = new Set(parseTrackedIds().map(x => x.id));
       if (!data.data?.length) {
         box.innerHTML = '<div class="empty-state" style="padding:18px">Komik tidak ditemukan.</div>';
+        triggerSoftFade(box);
         return;
       }
 
@@ -2767,8 +3360,10 @@
           </div>
         `;
       }).join('');
+      triggerSoftFade(box);
     } catch (e) {
       box.innerHTML = `<div class="empty-state" style="color:#fda4af">Gagal mencari: ${esc(e.message)}</div>`;
+      triggerSoftFade(box);
     }
   }
 
@@ -2825,16 +3420,49 @@
     }
   }
 
+  /* Pantau GitHub Actions sampai selesai agar jam "Cek terakhir" otomatis update */
+  function startWorkflowAutoSync(prevRunId) {
+    clearInterval(workflowPollTimer);
+    let attempts = 0;
+    workflowPollTimer = setInterval(async () => {
+      attempts++;
+      try {
+        const runsRes = await ghApi('/actions/runs?per_page=3');
+        const runs = runsRes?.workflow_runs || [];
+        if (runs.length) {
+          applyWorkflowRunsList(runs);
+          const newest = runs[0];
+          const isNewFinished = newest.id !== prevRunId && newest.status === 'completed';
+          const isFallbackFinished = !prevRunId && newest.status === 'completed' && attempts >= 3;
+          if (isNewFinished || isFallbackFinished) {
+            clearInterval(workflowPollTimer);
+            await loadAll(false);
+            toast('Pengecekan selesai & waktu diperbarui', 'ok');
+            return;
+          }
+        }
+      } catch {}
+      if (attempts >= 20) {
+        clearInterval(workflowPollTimer);
+      }
+    }, 4000);
+  }
+
   async function triggerRun() {
     const btn = document.getElementById('btnRun');
     btn.disabled = true;
     btn.textContent = 'Memicu Workflow...';
     try {
+      const beforeRes = await ghApi('/actions/runs?per_page=1').catch(() => null);
+      const prevRunId = beforeRes?.workflow_runs?.[0]?.id || null;
+
       await ghApi('/actions/workflows/watcher.yml/dispatches', {
         method: 'POST',
         body: JSON.stringify({ ref: 'main' })
       });
-      toast('Watcher dijalankan, cek Discord sebentar lagi', 'ok');
+      document.getElementById('lastRunInfo').textContent = 'Workflow dipicu • Menunggu GitHub Actions selesai...';
+      toast('Watcher dijalankan, menyinkronkan otomatis...', 'ok');
+      startWorkflowAutoSync(prevRunId);
     } catch (e) {
       toast(e.message, 'err');
     } finally {
@@ -2844,8 +3472,10 @@
       }, 4000);
     }
   }
+
   /* ---------- EFEK BLING SAAT KARTU / COVER / JUDUL DISENTUH ---------- */
   document.addEventListener('touchstart', (e) => {
+    if (!coverAnimEnabled) return;
     if (e.target.closest('button')) return;
     const card = e.target.closest('.manga-card, .grid-card');
     if (!card) return;
@@ -2859,9 +3489,11 @@
     clearTimeout(cover._blingTimer);
     cover._blingTimer = setTimeout(() => cover.classList.remove('bling'), 1100);
   }, { passive: true });
-;
 
+  applyCoverAnimState(coverAnimEnabled, false);
   initDropdowns();
+  updateTabIndicator(document.querySelector('.tab.active'));
+  updatePillIndicator(document.querySelector('.pill.active'), false);
   setViewMode(viewMode);
   loadAll();
 </script>
