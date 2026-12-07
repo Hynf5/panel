@@ -7,269 +7,1294 @@
   <title>Kaikomik Watcher</title>
   <style>
     :root {
-      --bg: #090d16;
+      --bg: #070b14;
+      --bg-accent: #0d1424;
       --surface: #111827;
-      --surface-2: #1a2234;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.25);
-      --green: #10b981;
-      --red: #ef4444;
-      --orange: #f59e0b;
-      --purple: #a855f7;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      padding-bottom: 84px; max-width: 640px; margin-inline: auto;
+      --surface-2: #182235;
+      --surface-3: #1f2b42;
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #64748b;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-glow: rgba(59, 130, 246, 0.28);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
-    /* HEADER */
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.10), transparent 35%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding-bottom: 90px;
+      max-width: 680px;
+      margin-inline: auto;
+      min-height: 100vh;
+    }
+
+    .icon, .icon-sm, .icon-xs, .icon-lg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-xs { width: 12px; height: 12px; }
+    .icon-lg { width: 20px; height: 20px; }
+
+    /* Flag bersih tanpa stroke / border / shadow */
+    .flag-img {
+      width: 15px !important;
+      height: 11px !important;
+      object-fit: cover;
+      border-radius: 2px;
+      flex-shrink: 0;
+      display: inline-block;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    .flag-img-sm {
+      width: 13px !important;
+      height: 9.5px !important;
+      object-fit: cover;
+      border-radius: 2px;
+      flex-shrink: 0;
+      display: inline-block;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    /* TOPBAR */
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(9, 13, 22, 0.85); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      display: grid; place-items: center; font-size: 1.1rem; font-weight: 700;
-      box-shadow: 0 4px 12px var(--accent-glow);
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--primary-glow);
+      flex-shrink: 0;
     }
-    .brand h1 { font-size: 1.05rem; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
-    .brand .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 600;
-      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25);
+    .brand-text { min-width: 0; }
+    .brand h1 {
+      font-size: 1.02rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .status-pill.paused {
-      background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25);
+    .brand .sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .status-badge.paused {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+    .status-badge.paused .status-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
     }
 
     .wrap { padding: 14px 16px; }
 
+    /* STATS STRIP */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(17, 24, 39, 0.7) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    }
+    .stat-box:active { transform: scale(0.97); }
+    .stat-box.active {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.16) 0%, var(--surface) 100%);
+    }
+    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat-lbl {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
     /* CARDS & INPUTS */
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 14px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
     .card-title {
-      font-size: 0.88rem; font-weight: 700; margin: 0 0 10px;
-      color: #e5e7eb; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    input, select, textarea {
-      width: 100%; background: #090d16; border: 1px solid var(--border); color: var(--text);
-      padding: 11px 13px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 10px;
-      transition: border-color .15s;
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .field-gap { margin-bottom: 10px; }
     .row { display: flex; gap: 8px; }
     .row > * { flex: 1; }
 
+    /* TOKEN INPUT */
+    .token-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .token-input-wrap input { padding-right: 84px; }
+    .token-actions {
+      position: absolute;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .input-mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .input-mini-btn.icon-only { width: 28px; padding: 0; }
+    .input-mini-btn:hover { background: var(--surface-3); color: #fff; }
+
+    /* BUTTONS */
     button {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.85rem;
-      cursor: pointer; color: #fff; background: var(--accent); transition: transform .1s, opacity .15s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: transform 0.1s, opacity 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
     }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.green { background: linear-gradient(135deg, #10b981, #059669); }
-    button.ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
+    button.btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
+    button.btn-ghost { background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-soft); }
+    button.btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: var(--radius-sm); }
     button.icon-btn {
-      width: 34px; height: 34px; padding: 0; border-radius: 9px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      width: 32px;
+      height: 29px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    button.icon-btn:hover, button.icon-btn:active {
+      background: var(--surface-3);
+      color: #fff;
+      border-color: var(--border-strong);
     }
     button.icon-btn.danger:hover, button.icon-btn.danger:active {
-      background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);
+      background: var(--rose-soft);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.35);
     }
 
     /* NAV TABS */
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--surface); padding: 5px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
     .tab {
-      text-align: center; padding: 8px 6px; border-radius: 9px;
-      font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
-      transition: all .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px var(--accent-glow); }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+
+    /* SEARCH & CUSTOM DROPDOWN TOOLBAR */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      padding-left: 36px;
+      padding-right: 34px;
+      background: var(--surface);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      color: var(--text-soft);
+      padding: 0;
+      display: none;
+    }
+    .search-clear.show { display: grid; place-items: center; }
+
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-toolbar .custom-select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* CUSTOM SELECT DROPDOWN */
+    .custom-select {
+      position: relative;
+      user-select: none;
+    }
+    .cs-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .custom-select.in-card .cs-trigger {
+      background: var(--bg);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+    .custom-select.open .cs-trigger {
+      border-color: var(--primary);
+      color: var(--text);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .cs-val {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cs-chevron {
+      color: var(--muted);
+      transition: transform 0.18s ease;
+    }
+    .custom-select.open .cs-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+    .cs-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 195px;
+      background: #141d2f;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      z-index: 70;
+      display: none;
+      animation: dropFade 0.14s ease-out;
+    }
+    .custom-select.align-right .cs-menu {
+      left: auto;
+      right: 0;
+    }
+    .custom-select.open .cs-menu { display: block; }
+    @keyframes dropFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cs-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .cs-opt:hover { background: var(--surface-3); color: #fff; }
+    .cs-opt.selected { background: var(--primary-soft); color: #60a5fa; font-weight: 600; }
+    .cs-opt-left { display: flex; align-items: center; gap: 8px; }
+    .cs-check { opacity: 0; color: #60a5fa; }
+    .cs-opt.selected .cs-check { opacity: 1; }
+
+    /* VIEW MODE TOGGLE (LIST / GRID) */
+    .view-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .view-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .view-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px var(--primary-glow);
+    }
 
     /* TYPE FILTER PILLS */
-    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 5px 11px; border-radius: 99px; font-size: 0.75rem; font-weight: 600;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-      cursor: pointer; white-space: nowrap; transition: all .15s;
-    }
-    .pill.active { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border-color: rgba(59, 130, 246, 0.45); }
-
-    /* MANGA CARDS */
-    .manga-list { display: flex; flex-direction: column; gap: 10px; }
-    .manga-card {
-      display: flex; gap: 12px; padding: 10px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      align-items: center; transition: border-color .15s;
-    }
-    .cover-wrap {
-      width: 62px; height: 88px; border-radius: 9px; overflow: hidden;
-      background: var(--surface-2); flex-shrink: 0; position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface);
       border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
     }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .info { flex: 1; min-width: 0; }
-    .title {
-      font-weight: 700; font-size: 0.92rem; line-height: 1.3;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    .pill.active {
+      background: var(--primary-soft);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.45);
     }
-    .title a { color: var(--text); text-decoration: none; }
+
+    /* BADGES */
     .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
     .badge {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
     }
-    .type-ja { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-    .type-ko { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-    .type-zh { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .type-other { background: rgba(156, 163, 175, 0.16); color: #d1d5db; border: 1px solid rgba(156, 163, 175, 0.3); }
+    .type-ja { background: var(--primary-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .type-ko { background: var(--violet-soft); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .type-zh { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .type-other { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    .st-ongoing { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .st-ongoing { background: var(--emerald-soft); color: #34d399; }
     .st-completed { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; }
-    .st-hiatus { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
-    .st-cancelled { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+    .st-hiatus { background: var(--amber-soft); color: #fbbf24; }
+    .st-cancelled { background: var(--rose-soft); color: #fb7185; }
 
-    .ch-info { font-size: 0.73rem; color: var(--muted); margin-top: 5px; }
-    .actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .ch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.28);
+    }
+    .ch-badge.fresh {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .ch-badge.none {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.18);
+      font-weight: 600;
+    }
 
-    /* SWITCH & TOAST */
+    /* LIST VIEW */
+    .manga-list { display: flex; flex-direction: column; gap: 10px; }
+    .manga-card {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      background: linear-gradient(145deg, var(--surface) 0%, rgba(24, 34, 53, 0.65) 100%);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      align-items: center;
+      transition: border-color 0.15s;
+    }
+    .manga-card:hover { border-color: var(--border-strong); }
+    .manga-card.is-recent {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.06) 0%, var(--surface) 45%);
+    }
+
+    .cover-wrap {
+      width: 68px;
+      height: 97px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rank-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(4px);
+      color: #e2e8f0;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .info { flex: 1; min-width: 0; }
+    .title {
+      font-weight: 700;
+      font-size: 0.91rem;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .title a { color: var(--text); text-decoration: none; }
+    .title a:hover { color: #60a5fa; }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .meta-chip.fresh { color: #34d399; font-weight: 600; }
+    .uploader-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      color: var(--text-soft);
+      margin-top: 5px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .uploader-chip svg { color: var(--primary); }
+    .actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+
+    /* GRID VIEW */
+    .manga-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+    @media (min-width: 500px) {
+      .manga-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.14s, border-color 0.15s;
+    }
+    .grid-card:hover { border-color: var(--border-strong); }
+    .grid-card.is-recent { border-color: rgba(16, 185, 129, 0.42); }
+
+    .grid-poster {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 2.85;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .grid-poster > a {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .grid-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .grid-gradient {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36%;
+      background: linear-gradient(
+        to top,
+        rgba(7, 11, 20, 0.85) 0%,
+        rgba(7, 11, 20, 0.3) 55%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+    .grid-top-bar {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      right: 7px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+    .grid-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .grid-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .grid-mini-btn {
+      width: 27px;
+      height: 27px;
+      padding: 0;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+    .grid-mini-btn:hover, .grid-mini-btn:active {
+      background: rgba(59, 130, 246, 0.88);
+      color: #fff;
+      border-color: transparent;
+    }
+    .grid-mini-btn.del:hover, .grid-mini-btn.del:active {
+      background: rgba(244, 63, 94, 0.9);
+      color: #fff;
+      border-color: transparent;
+    }
+    .grid-bottom-overlay {
+      position: absolute;
+      bottom: 7px;
+      left: 8px;
+      right: 8px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .grid-rank {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      background: rgba(7, 11, 20, 0.78);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .grid-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 6px;
+    }
+    .grid-title {
+      font-weight: 700;
+      font-size: 0.82rem;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .grid-title a { color: var(--text); text-decoration: none; }
+    .grid-title a:hover { color: #60a5fa; }
+    .grid-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .grid-ch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .grid-time {
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .grid-time.fresh { color: #34d399; font-weight: 600; }
+
+    /* CUSTOM TOGGLE SWITCH */
     .switch-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 0; border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .switch-row:last-of-type { border-bottom: none; margin-bottom: 10px; }
+    .switch-row:last-of-type { border-bottom: none; margin-bottom: 12px; }
+    .switch-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .switch-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .switch-icon.warn { color: var(--amber); }
+    .switch-title { font-size: 0.87rem; font-weight: 600; color: var(--text); }
+    .switch-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; margin: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      transition: 0.2s;
+      border-radius: 99px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .toggle input:checked + .slider { background-color: var(--emerald); border-color: var(--emerald); }
+    .toggle.warn input:checked + .slider { background-color: var(--amber); border-color: var(--amber); }
+    .toggle input:checked + .slider:before { transform: translateX(20px); background-color: #fff; }
+
+    /* CONFIRMATION MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #131b2e;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      animation: modalPop 0.16s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-danger-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 9px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-preview img {
+      width: 42px;
+      height: 58px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* EMPTY STATE & TOAST */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #2563eb; color: #fff; padding: 10px 18px; border-radius: 99px;
-      font-size: 0.84rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.6);
-      display: none; z-index: 99; max-width: 90%; text-align: center;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 120;
+      max-width: 92%;
     }
+    .toast.err { background: #7f1d1d; border-color: rgba(248, 113, 113, 0.4); }
+    .toast.ok { background: #064e3b; border-color: rgba(52, 211, 153, 0.4); }
     .hidden { display: none !important; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
   </style>
 </head>
 <body>
 
   <!-- TOP HEADER -->
-  <div class="topbar">
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">📚</div>
-      <div>
+      <div class="brand-logo">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      </div>
+      <div class="brand-text">
         <h1>Kaikomik Watcher</h1>
-        <div class="sub" id="statusBar">Memuat status...</div>
+        <div class="sub" id="statusBar">Memuat sinkronisasi...</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <span class="status-pill" id="botStatePill">● Aktif</span>
-      <button class="ghost" style="padding:6px 10px;font-size:0.78rem" onclick="toggleAuth()">🔑</button>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <!-- AUTH BOX -->
-    <div class="card hidden" id="authCard">
-      <div class="card-title">Koneksi GitHub Repository</div>
-      <div class="row">
-        <input id="cfgOwner" placeholder="Username" value="Hynf5" />
-        <input id="cfgRepo" placeholder="Repo Bot" value="md-watcher" />
+    <div class="top-actions">
+      <div class="status-badge" id="botStatePill">
+        <span class="status-dot"></span>
+        <span id="botStateText">Aktif</span>
       </div>
-      <input id="cfgToken" type="password" placeholder="Tempel github_pat_... (izin Contents & Actions)" />
-      <button class="green" style="width:100%" onclick="saveAuth()">Simpan & Hubungkan</button>
+      <button type="button" class="icon-btn" style="width:34px;height:34px" title="Konfigurasi GitHub Token" onclick="toggleAuth()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      </button>
     </div>
+  </header>
 
-    <!-- TABS -->
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('list', this)">📋 Daftar (<span id="countBadge">0</span>)</div>
-      <div class="tab" onclick="switchTab('add', this)">➕ Tambah</div>
-      <div class="tab" onclick="switchTab('settings', this)">⚙️ Settings</div>
-    </div>
+  <main class="wrap">
+    <!-- AUTH CARD -->
+    <section class="card hidden" id="authCard">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Koneksi GitHub API</span>
+        </div>
+      </div>
+      <div class="row field-gap">
+        <input id="cfgOwner" placeholder="Username GitHub" value="Hynf5" />
+        <input id="cfgRepo" placeholder="Nama Repo Bot" value="md-watcher" />
+      </div>
 
-    <!-- TAB: LIST -->
-    <div id="tab-list">
+      <div class="token-input-wrap">
+        <input id="cfgToken" type="password" placeholder="Tempel github_pat_..." />
+        <div class="token-actions">
+          <button type="button" class="input-mini-btn icon-only" id="btnToggleToken" title="Lihat/Sembunyikan Token" onclick="toggleTokenVisibility()">
+            <svg class="icon icon-sm" id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" class="input-mini-btn" title="Tempel dari Clipboard" onclick="pasteToken()">
+            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            <span>Paste</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-emerald" style="width:100%" onclick="saveAuth()">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Simpan & Hubungkan</span>
+      </button>
+    </section>
+
+    <!-- STATS SUMMARY -->
+    <section class="stats-grid">
+      <div class="stat-box active" id="stat-all" onclick="quickTypeStat('all')">
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Semua</span>
+        </div>
+      </div>
+      <div class="stat-box" id="stat-ja" onclick="quickTypeStat('ja')">
+        <div class="stat-val" id="statJa">0</div>
+        <div class="stat-lbl">
+          <img class="flag-img-sm" src="https://flagcdn.com/jp.svg" alt="JP" />
+          <span>Manga</span>
+        </div>
+      </div>
+      <div class="stat-box" id="stat-ko" onclick="quickTypeStat('ko')">
+        <div class="stat-val" id="statKo">0</div>
+        <div class="stat-lbl">
+          <img class="flag-img-sm" src="https://flagcdn.com/kr.svg" alt="KR" />
+          <span>Manhwa</span>
+        </div>
+      </div>
+      <div class="stat-box" id="stat-zh" onclick="quickTypeStat('zh')">
+        <div class="stat-val" id="statZh">0</div>
+        <div class="stat-lbl">
+          <img class="flag-img-sm" src="https://flagcdn.com/cn.svg" alt="CN" />
+          <span>Manhua</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs">
+      <div class="tab active" onclick="switchTab('list', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Daftar (<span id="countBadge">0</span>)</span>
+      </div>
+      <div class="tab" onclick="switchTab('add', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Tambah</span>
+      </div>
+      <div class="tab" onclick="switchTab('settings', this)">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </div>
+    </nav>
+
+    <!-- TAB 1: LIST -->
+    <section id="tab-list">
       <div class="card" style="padding:12px">
         <div class="row">
-          <button class="green" id="btnRun" onclick="triggerRun()">▶ Cek Update Sekarang</button>
-          <button class="ghost" style="flex:0 0 auto" onclick="loadAll()">🔄 Refresh</button>
+          <button type="button" class="btn-emerald" id="btnRun" onclick="triggerRun()">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Cek Update Sekarang</span>
+          </button>
+          <button type="button" class="btn-ghost" id="btnRefresh" style="flex:0 0 auto" onclick="loadAll(true)">
+            <svg class="icon" id="refreshIcon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Refresh</span>
+          </button>
         </div>
-        <div id="lastRunInfo" style="font-size:0.75rem;color:var(--muted);margin-top:8px;text-align:center"></div>
+        <div id="lastRunInfo" style="font-size:0.74rem;color:var(--muted);margin-top:8px;text-align:center"></div>
       </div>
 
-      <input id="filterInput" placeholder="🔍 Cari judul komik di daftar..." oninput="renderList()" />
+      <!-- SEARCH INPUT -->
+      <div class="search-wrap">
+        <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="filterInput" placeholder="Cari judul komik, scanlator, atau ID..." oninput="onSearchInput()" />
+        <button type="button" class="search-clear" id="btnClearSearch" onclick="clearSearch()" aria-label="Hapus pencarian">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
 
+      <!-- CUSTOM DROPDOWN TOOLBAR + VIEW MODE -->
+      <div class="filter-toolbar">
+        <div class="custom-select" id="ddSort"></div>
+        <div class="custom-select align-right" id="ddStatus"></div>
+        <div class="view-switch">
+          <button type="button" class="view-btn active" id="btnViewList" title="Tampilan List" onclick="setViewMode('list')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button type="button" class="view-btn" id="btnViewGrid" title="Tampilan Grid" onclick="setViewMode('grid')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TYPE FILTER PILLS -->
       <div class="pills" id="typePills">
-        <div class="pill active" onclick="setTypeFilter('all', this)">Semua</div>
-        <div class="pill" onclick="setTypeFilter('ja', this)">🇯🇵 Manga</div>
-        <div class="pill" onclick="setTypeFilter('ko', this)">🇰🇷 Manhwa</div>
-        <div class="pill" onclick="setTypeFilter('zh', this)">🇨🇳 Manhua</div>
+        <div class="pill active" data-type="all" onclick="setTypeFilter('all', this)">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Semua Tipe</span>
+        </div>
+        <div class="pill" data-type="ja" onclick="setTypeFilter('ja', this)">
+          <img class="flag-img" src="https://flagcdn.com/jp.svg" alt="JP" />
+          <span>Manga</span>
+        </div>
+        <div class="pill" data-type="ko" onclick="setTypeFilter('ko', this)">
+          <img class="flag-img" src="https://flagcdn.com/kr.svg" alt="KR" />
+          <span>Manhwa</span>
+        </div>
+        <div class="pill" data-type="zh" onclick="setTypeFilter('zh', this)">
+          <img class="flag-img" src="https://flagcdn.com/cn.svg" alt="CN" />
+          <span>Manhua</span>
+        </div>
       </div>
 
       <div class="manga-list" id="mangaList">
-        <div class="sub" style="text-align:center;padding:24px 0">Memuat daftar komik...</div>
+        <div class="empty-state">Memuat daftar komik...</div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB: ADD -->
-    <div id="tab-add" class="hidden">
+    <!-- TAB 2: ADD -->
+    <section id="tab-add" class="hidden">
       <div class="card">
-        <div class="card-title">Tempel Link MangaDex</div>
-        <textarea id="linkInput" rows="3" placeholder="Tempel 1 atau banyak link https://mangadex.org/title/... (pisahkan baris baru)"></textarea>
-        <button class="green" style="width:100%" id="btnAddLinks" onclick="addFromLinks()">Tambahkan ke Daftar</button>
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Tempel Link MangaDex</span>
+          </div>
+        </div>
+        <textarea class="field-gap" id="linkInput" rows="3" placeholder="Tempel 1 atau banyak link https://mangadex.org/title/... (pisahkan dengan baris baru)"></textarea>
+        <button type="button" class="btn-emerald" style="width:100%" id="btnAddLinks" onclick="addFromLinks()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Tambahkan ke Daftar</span>
+        </button>
       </div>
 
       <div class="card">
-        <div class="card-title">Cari Judul di MangaDex</div>
-        <div class="row" style="margin-bottom:8px">
-          <input id="searchInput" placeholder="Ketik judul komik..." onkeydown="if(event.key==='Enter')searchMD()" style="margin-bottom:0" />
-          <button style="flex:0 0 auto" onclick="searchMD()">Cari</button>
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Cari Komik di MangaDex</span>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <input id="searchInput" placeholder="Ketik judul komik..." onkeydown="if(event.key==='Enter')searchMD()" />
+          <button type="button" style="flex:0 0 auto" onclick="searchMD()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Cari</span>
+          </button>
         </div>
         <div class="manga-list" id="searchResults"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB: SETTINGS -->
-    <div id="tab-settings" class="hidden">
+    <!-- TAB 3: SETTINGS -->
+    <section id="tab-settings" class="hidden">
       <div class="card">
-        <div class="card-title">Pengaturan Watcher</div>
-        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:5px">Bahasa Chapter Target</label>
-        <select id="setLang">
-          <option value="id">🇮🇩 Indonesia (ID)</option>
-          <option value="en">🇬🇧 English (EN)</option>
-          <option value="ja">🇯🇵 Japanese (JA)</option>
-        </select>
+        <div class="card-header">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Pengaturan Bot Watcher</span>
+          </div>
+        </div>
+
+        <label style="font-size:0.78rem;font-weight:600;color:var(--text-soft);display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <svg class="icon icon-sm" style="color:var(--primary)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Bahasa Chapter Target</span>
+        </label>
+        <div class="custom-select in-card field-gap" id="ddLang"></div>
 
         <div class="switch-row">
-          <div>
-            <div style="font-size:0.88rem;font-weight:600">Laporan Harian (07:00 WIB)</div>
-            <div style="font-size:0.74rem;color:var(--muted)">Kirim status bot aktif 1x sehari ke Discord</div>
+          <div class="switch-left">
+            <div class="switch-icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <div class="switch-title">Laporan Harian (07:00 WIB)</div>
+              <div class="switch-desc">Kirim ringkasan status bot aktif 1x sehari ke Discord</div>
+            </div>
           </div>
-          <input type="checkbox" id="setHeartbeat" style="width:20px;height:20px;margin:0;accent-color:var(--green)" />
+          <label class="toggle">
+            <input type="checkbox" id="setHeartbeat" />
+            <span class="slider"></span>
+          </label>
         </div>
 
         <div class="switch-row">
-          <div>
-            <div style="font-size:0.88rem;font-weight:600;color:var(--orange)">Pause Watcher</div>
-            <div style="font-size:0.74rem;color:var(--muted)">Hentikan pengecekan sementara tanpa matikan cron</div>
+          <div class="switch-left">
+            <div class="switch-icon warn">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+            </div>
+            <div>
+              <div class="switch-title" style="color:#fbbf24">Pause Watcher</div>
+              <div class="switch-desc">Jeda pengecekan chapter sementara tanpa mematikan cron</div>
+            </div>
           </div>
-          <input type="checkbox" id="setPaused" style="width:20px;height:20px;margin:0;accent-color:var(--orange)" />
+          <label class="toggle warn">
+            <input type="checkbox" id="setPaused" />
+            <span class="slider"></span>
+          </label>
         </div>
 
-        <button class="green" style="width:100%" id="btnSaveCfg" onclick="saveConfig()">Simpan Pengaturan</button>
+        <button type="button" class="btn-emerald" style="width:100%" id="btnSaveCfg" onclick="saveConfig()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Simpan Pengaturan</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeConfirmModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-danger-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem">Hapus Komik?</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Komik akan dihapus dari daftar pantauan bot.</div>
+        </div>
+      </div>
+
+      <div class="modal-preview">
+        <img id="delModalCover" src="" referrerpolicy="no-referrer" />
+        <div style="min-width:0;flex:1">
+          <div id="delModalTitle" style="font-weight:700;font-size:0.85rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"></div>
+          <div id="delModalMeta" style="font-size:0.72rem;color:var(--muted);margin-top:3px"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-ghost" onclick="closeConfirmModal()">Batal</button>
+        <button type="button" class="btn-rose" id="btnConfirmDel" onclick="executeRemoveManga()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Ya, Hapus</span>
+        </button>
       </div>
     </div>
   </div>
@@ -278,30 +1303,71 @@
 
 <script>
   const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-  const FALLBACK_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='170' viewBox='0 0 120 170'%3E%3Crect width='120' height='170' fill='%231a2234'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236b7280' font-family='sans-serif' font-size='28'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E";
+  const FALLBACK_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="184" viewBox="0 0 128 184"><rect width="128" height="184" fill="#182235"/><g transform="translate(52,80)" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></g></svg>'
+  );
 
   const TYPE_MAP = {
-    ja: { label: 'Manga', flag: '🇯🇵', cls: 'type-ja' },
-    ko: { label: 'Manhwa', flag: '🇰🇷', cls: 'type-ko' },
-    zh: { label: 'Manhua', flag: '🇨🇳', cls: 'type-zh' },
-    'zh-hk': { label: 'Manhua', flag: '🇨🇳', cls: 'type-zh' },
-    other: { label: 'Komik', flag: '📚', cls: 'type-other' }
+    ja: { label: 'Manga', cls: 'type-ja', flag: 'https://flagcdn.com/jp.svg' },
+    ko: { label: 'Manhwa', cls: 'type-ko', flag: 'https://flagcdn.com/kr.svg' },
+    zh: { label: 'Manhua', cls: 'type-zh', flag: 'https://flagcdn.com/cn.svg' },
+    'zh-hk': { label: 'Manhua', cls: 'type-zh', flag: 'https://flagcdn.com/cn.svg' },
+    other: { label: 'Komik', cls: 'type-other', flag: null }
   };
 
   const STATUS_MAP = {
     ongoing: { label: 'Ongoing', cls: 'st-ongoing' },
     completed: { label: 'Tamat', cls: 'st-completed' },
     hiatus: { label: 'Hiatus', cls: 'st-hiatus' },
-    cancelled: { label: 'Batal', cls: 'st-cancelled' }
+    cancelled: { label: 'Dibatalkan', cls: 'st-cancelled' }
+  };
+
+  const ICONS = {
+    clock: '<svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    users: '<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    copy: '<svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    plus: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+    sortAsc: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 17l3 3 3-3"/><path d="M6 18V4"/></svg>',
+    sortDesc: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 5h4"/><path d="M11 9h7"/><path d="M11 13h10"/><path d="M3 7l3-3 3 3"/><path d="M6 6v14"/></svg>',
+    book: '<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    layers: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    dotGreen: '<span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block"></span>',
+    dotIndigo: '<span style="width:8px;height:8px;border-radius:50%;background:#818cf8;display:inline-block"></span>',
+    dotAmber: '<span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block"></span>',
+    dotRose: '<span style="width:8px;height:8px;border-radius:50%;background:#f43f5e;display:inline-block"></span>',
+    checkCircle: '<svg class="icon icon-sm" style="color:#34d399" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
   };
 
   let stateData = { meta: {}, seen: {} };
+  let liveFeedMap = {};
+  let isSyncingFeed = false;
   let linksRaw = '';
   let configData = { lang: 'id', dailyHeartbeat: true, paused: false };
   let activeTypeFilter = 'all';
+  let currentSort = 'latest';
+  let currentStatus = 'all';
+  let viewMode = localStorage.getItem('view_mode') || 'list';
+  let pendingDeleteId = null;
 
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function proxyCover(rawUrl) {
+    if (!rawUrl) return FALLBACK_COVER;
+    const clean = rawUrl.replace('.512.jpg', '.256.jpg').replace(/^https?:\/\//, '');
+    return `https://i0.wp.com/${clean}`;
+  }
+
+  function handleImgErr(img) {
+    const raw = img.dataset.raw;
+    if (raw && !img.dataset.triedDirect) {
+      img.dataset.triedDirect = '1';
+      img.src = raw.replace('.512.jpg', '.256.jpg');
+      return;
+    }
+    img.onerror = null;
+    img.src = FALLBACK_COVER;
   }
 
   function getTypeInfo(lang) {
@@ -310,11 +1376,33 @@
     return TYPE_MAP[k] || TYPE_MAP.other;
   }
 
-  function toast(msg, isErr = false) {
+  function renderFlagHtml(flagUrl, small = false) {
+    if (!flagUrl) {
+      return `<svg class="icon ${small ? 'icon-xs' : 'icon-sm'}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+    }
+    return `<img class="${small ? 'flag-img-sm' : 'flag-img'}" src="${flagUrl}" alt="" />`;
+  }
+
+  function formatRelativeTime(ts) {
+    if (!ts) return '';
+    const diffSec = Math.floor((Date.now() - ts) / 1000);
+    if (diffSec < 60) return 'Baru saja';
+    const min = Math.floor(diffSec / 60);
+    if (min < 60) return `${min} mnt lalu`;
+    const hour = Math.floor(min / 60);
+    if (hour < 24) return `${hour} jam lalu`;
+    const day = Math.floor(hour / 24);
+    if (day < 30) return `${day} hari lalu`;
+    const month = Math.floor(day / 30);
+    if (month < 12) return `${month} bln lalu`;
+    return `${Math.floor(month / 12)} thn lalu`;
+  }
+
+  function toast(msg, type = 'info') {
     const el = document.getElementById('toast');
+    el.className = 'toast' + (type === 'err' ? ' err' : type === 'ok' ? ' ok' : '');
     el.textContent = msg;
-    el.style.background = isErr ? '#dc2626' : '#2563eb';
-    el.style.display = 'block';
+    el.style.display = 'flex';
     clearTimeout(el._t);
     el._t = setTimeout(() => el.style.display = 'none', 3200);
   }
@@ -332,6 +1420,205 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function getLatestInfo(id) {
+    if (liveFeedMap[id]) return liveFeedMap[id];
+    const m = stateData.meta?.[id];
+    if (!m || m.latestAt === undefined) return null;
+    if (m.latestCh === 'none' || m.latestAt === 'none' || !m.latestAt) {
+      return { noneFound: true, ts: 0, group: null };
+    }
+    const ts = new Date(m.latestAt).getTime();
+    return {
+      chNum: m.latestCh,
+      publishAt: m.latestAt,
+      group: m.latestGroup || null,
+      ts: Number.isFinite(ts) ? ts : 0,
+      noneFound: false
+    };
+  }
+
+  /* ---------- COPY LINK HANDLER ---------- */
+  async function copyMangaLink(id, btn) {
+    const tracked = parseTrackedIds().find(x => x.id === id);
+    const url = (tracked && /^https?:\/\//i.test(tracked.url))
+      ? tracked.url
+      : `https://mangadex.org/title/${id}`;
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { copied = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    if (copied) {
+      toast('Link MangaDex disalin!', 'ok');
+      if (btn) {
+        const origHtml = btn.innerHTML;
+        btn.style.color = '#34d399';
+        btn.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+        btn.innerHTML = '<svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+        setTimeout(() => {
+          btn.style.color = '';
+          btn.style.borderColor = '';
+          btn.innerHTML = origHtml;
+        }, 1500);
+      }
+    } else {
+      toast('Gagal menyalin link', 'err');
+    }
+  }
+
+  /* ---------- RESILIENT MANGADEX API FETCH ---------- */
+  async function mdApiFetch(pathAndQuery) {
+    const targetUrl = `https://api.mangadex.org${pathAndQuery}`;
+    const candidates = [
+      targetUrl,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+    ];
+
+    let lastErr = null;
+    for (const url of candidates) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) {
+          lastErr = new Error(`HTTP ${res.status}`);
+          continue;
+        }
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timer);
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Gagal terhubung ke MangaDex API');
+  }
+
+  /* ---------- CUSTOM DROPDOWN COMPONENT ---------- */
+  function buildCustomSelect(containerId, options, initialValue, onChange) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el._options = options;
+    el._value = initialValue;
+    el._onChange = onChange;
+
+    const render = () => {
+      const sel = el._options.find(o => o.value === el._value) || el._options[0];
+      el.innerHTML = `
+        <div class="cs-trigger" onclick="toggleCustomSelect('${containerId}', event)">
+          <div class="cs-val">${sel.icon || ''}<span>${esc(sel.short || sel.label)}</span></div>
+          <svg class="icon icon-sm cs-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="cs-menu">
+          ${el._options.map(o => `
+            <div class="cs-opt ${o.value === el._value ? 'selected' : ''}" onclick="selectCustomOption('${containerId}', '${o.value}', event)">
+              <div class="cs-opt-left">${o.icon || ''}<span>${esc(o.label)}</span></div>
+              <svg class="icon icon-sm cs-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    };
+    el._render = render;
+    el.setValue = (val) => {
+      el._value = val;
+      render();
+    };
+    render();
+  }
+
+  function toggleCustomSelect(id, ev) {
+    ev.stopPropagation();
+    const target = document.getElementById(id);
+    const wasOpen = target.classList.contains('open');
+    document.querySelectorAll('.custom-select.open').forEach(x => x.classList.remove('open'));
+    if (!wasOpen) target.classList.add('open');
+  }
+
+  function selectCustomOption(id, val, ev) {
+    ev.stopPropagation();
+    const target = document.getElementById(id);
+    target._value = val;
+    target.classList.remove('open');
+    target._render();
+    if (target._onChange) target._onChange(val);
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-select.open').forEach(x => x.classList.remove('open'));
+  });
+
+  function initDropdowns() {
+    buildCustomSelect('ddSort', [
+      { value: 'latest', label: 'Update Terbaru', short: 'Update Terbaru', icon: ICONS.clock },
+      { value: 'added_desc', label: 'Baru Ditambah', short: 'Baru Ditambah', icon: ICONS.plus },
+      { value: 'title_asc', label: 'Judul A - Z', short: 'Judul A-Z', icon: ICONS.sortAsc },
+      { value: 'title_desc', label: 'Judul Z - A', short: 'Judul Z-A', icon: ICONS.sortDesc },
+      { value: 'chapters_desc', label: 'Chapter Terbanyak', short: 'Terbanyak', icon: ICONS.book }
+    ], currentSort, (val) => {
+      currentSort = val;
+      renderList();
+    });
+
+    buildCustomSelect('ddStatus', [
+      { value: 'all', label: 'Semua Status', short: 'Semua Status', icon: ICONS.layers },
+      { value: 'ongoing', label: 'Ongoing', short: 'Ongoing', icon: ICONS.dotGreen },
+      { value: 'completed', label: 'Tamat', short: 'Tamat', icon: ICONS.dotIndigo },
+      { value: 'hiatus', label: 'Hiatus', short: 'Hiatus', icon: ICONS.dotAmber },
+      { value: 'cancelled', label: 'Dibatalkan', short: 'Dibatalkan', icon: ICONS.dotRose },
+      { value: 'has_lang', label: 'Punya Chapter Target', short: 'Ada Chapter', icon: ICONS.checkCircle }
+    ], currentStatus, (val) => {
+      currentStatus = val;
+      renderList();
+    });
+
+    buildCustomSelect('ddLang', [
+      { value: 'id', label: 'Indonesia (ID)', icon: '<img class="flag-img" src="https://flagcdn.com/id.svg" alt="ID" />' },
+      { value: 'en', label: 'English (EN)', icon: '<img class="flag-img" src="https://flagcdn.com/gb.svg" alt="EN" />' },
+      { value: 'ja', label: 'Japanese (JA)', icon: '<img class="flag-img" src="https://flagcdn.com/jp.svg" alt="JA" />' },
+      { value: 'ko', label: 'Korean (KO)', icon: '<img class="flag-img" src="https://flagcdn.com/kr.svg" alt="KO" />' }
+    ], configData.lang || 'id', null);
+  }
+
+  /* ---------- TOKEN HELPERS ---------- */
+  function toggleTokenVisibility() {
+    const inp = document.getElementById('cfgToken');
+    const eye = document.getElementById('eyeIcon');
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    eye.innerHTML = isHidden
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+
+  async function pasteToken() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        toast('Clipboard kosong', 'err');
+        return;
+      }
+      document.getElementById('cfgToken').value = text.trim();
+      toast('Token ditempel dari clipboard', 'ok');
+    } catch {
+      toast('Browser memblokir akses clipboard, tempel manual di kolom', 'err');
+    }
+  }
+
+  /* ---------- AUTH & NAVIGATION ---------- */
   function getAuth() {
     return {
       owner: localStorage.getItem('gh_owner') || 'Hynf5',
@@ -349,7 +1636,7 @@
     localStorage.setItem('gh_repo', document.getElementById('cfgRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('cfgToken').value.trim());
     document.getElementById('authCard').classList.add('hidden');
-    toast('Token tersimpan di browser');
+    toast('Token GitHub tersimpan', 'ok');
     loadAll();
   }
 
@@ -361,18 +1648,70 @@
     });
   }
 
-  function setTypeFilter(type, el) {
-    activeTypeFilter = type;
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    el.classList.add('active');
+  function setViewMode(mode) {
+    viewMode = mode;
+    localStorage.setItem('view_mode', mode);
+    document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+    document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
     renderList();
   }
 
+  function setTypeFilter(type, el) {
+    activeTypeFilter = type;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    if (el) el.classList.add('active');
+    syncStatsHighlight();
+    renderList();
+  }
+
+  function quickTypeStat(type) {
+    const pill = document.querySelector(`.pill[data-type="${type}"]`);
+    setTypeFilter(type, pill);
+  }
+
+  function syncStatsHighlight() {
+    ['all', 'ja', 'ko', 'zh'].forEach(k => {
+      const box = document.getElementById('stat-' + k);
+      if (box) box.classList.toggle('active', activeTypeFilter === k);
+    });
+  }
+
+  function onSearchInput() {
+    const val = document.getElementById('filterInput').value;
+    document.getElementById('btnClearSearch').classList.toggle('show', val.length > 0);
+    renderList();
+  }
+
+  function clearSearch() {
+    document.getElementById('filterInput').value = '';
+    document.getElementById('btnClearSearch').classList.remove('show');
+    renderList();
+  }
+
+  function resetAllFilters() {
+    activeTypeFilter = 'all';
+    currentStatus = 'all';
+    currentSort = 'latest';
+    document.getElementById('filterInput').value = '';
+    document.getElementById('btnClearSearch').classList.remove('show');
+    document.getElementById('ddStatus').setValue('all');
+    document.getElementById('ddSort').setValue('latest');
+    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.type === 'all'));
+    syncStatsHighlight();
+    renderList();
+  }
+
+  /* ---------- GITHUB & MANGADEX API ---------- */
   async function ghApi(endpoint, opts = {}) {
     const { owner, repo, token } = getAuth();
     if (!token) throw new Error('Token GitHub belum diisi');
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}${endpoint}`, {
+    const method = (opts.method || 'GET').toUpperCase();
+    const sep = endpoint.includes('?') ? '&' : '?';
+    const url = `https://api.github.com/repos/${owner}/${repo}${endpoint}${method === 'GET' ? `${sep}_=${Date.now()}` : ''}`;
+
+    const res = await fetch(url, {
       ...opts,
+      cache: 'no-store',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Accept': 'application/vnd.github+json',
@@ -392,55 +1731,132 @@
     const rel = m.relationships || [];
     const title = a.title?.en || (a.altTitles || []).find(t => t.en)?.en || Object.values(a.title || {})[0] || m.id;
     const cov = rel.find(r => r.type === 'cover_art')?.attributes?.fileName;
+    const genres = (a.tags || [])
+      .filter(t => t.attributes?.group === 'genre')
+      .map(t => t.attributes?.name?.en)
+      .filter(Boolean)
+      .slice(0, 4);
+
     return {
       title,
       cover: cov ? `https://uploads.mangadex.org/covers/${m.id}/${cov}.256.jpg` : null,
       origLang: a.originalLanguage || 'other',
-      status: a.status || null
+      status: a.status || null,
+      genres,
+      updatedAt: a.updatedAt || null
     };
   }
 
-  async function hydrateMissingMeta(ids) {
-    stateData.meta = stateData.meta || {};
-    const missing = ids.filter(id => !stateData.meta[id]?.title || !stateData.meta[id]?.cover);
-    if (!missing.length) return;
+  async function runPool(items, concurrency, fn) {
+    let idx = 0;
+    const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (idx < items.length) {
+        const current = items[idx++];
+        await fn(current);
+      }
+    });
+    await Promise.all(workers);
+  }
 
-    for (let i = 0; i < missing.length; i += 50) {
-      const chunk = missing.slice(i, i + 50);
+  async function hydrateMissingOnly(ids) {
+    stateData.meta = stateData.meta || {};
+    const targetLang = configData.lang || 'id';
+
+    const needMeta = ids.filter(id => !stateData.meta[id]?.title || !stateData.meta[id]?.cover || !stateData.meta[id]?.status);
+    const needFeed = ids.filter(id => !getLatestInfo(id) || stateData.meta[id]?.latestGroup === undefined);
+    if (!needMeta.length && !needFeed.length) return;
+
+    isSyncingFeed = true;
+    renderList();
+
+    for (let i = 0; i < needMeta.length; i += 50) {
+      const chunk = needMeta.slice(i, i + 50);
       try {
         const qs = new URLSearchParams();
         chunk.forEach(id => qs.append('ids[]', id));
         qs.append('includes[]', 'cover_art');
         qs.append('limit', '100');
         ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
-        const res = await fetch(`https://api.mangadex.org/manga?${qs}`);
-        if (res.ok) {
-          const json = await res.json();
-          for (const m of json.data || []) {
-            stateData.meta[m.id] = { ...(stateData.meta[m.id] || {}), ...parseMdItem(m) };
-          }
+        const json = await mdApiFetch(`/manga?${qs}`);
+        for (const m of json.data || []) {
+          stateData.meta[m.id] = { ...(stateData.meta[m.id] || {}), ...parseMdItem(m) };
         }
       } catch {}
     }
+
+    await runPool(needFeed, 4, async (mid) => {
+      try {
+        const qs = new URLSearchParams();
+        qs.append('translatedLanguage[]', targetLang);
+        qs.append('order[readableAt]', 'desc');
+        qs.append('limit', '1');
+        qs.append('includes[]', 'scanlation_group');
+        qs.append('includes[]', 'user');
+        ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
+
+        const json = await mdApiFetch(`/manga/${mid}/feed?${qs}`);
+        const c = json.data?.[0];
+        if (c) {
+          const pub = c.attributes?.readableAt || c.attributes?.publishAt;
+          const ts = pub ? new Date(pub).getTime() : 0;
+          const rels = c.relationships || [];
+          const groups = rels
+            .filter(r => r.type === 'scanlation_group')
+            .map(r => r.attributes?.name)
+            .filter(Boolean);
+          const uploader = rels.find(r => r.type === 'user')?.attributes?.username || null;
+
+          liveFeedMap[mid] = {
+            chNum: c.attributes?.chapter || 'Oneshot',
+            publishAt: pub,
+            group: groups.length ? groups.join(', ') : (uploader || null),
+            ts,
+            noneFound: false
+          };
+        } else {
+          liveFeedMap[mid] = { noneFound: true, ts: 0, group: null };
+        }
+      } catch {}
+    });
+
+    isSyncingFeed = false;
+    updateStats();
     renderList();
   }
 
   function updateHeaderStatus() {
     const pill = document.getElementById('botStatePill');
+    const txt = document.getElementById('botStateText');
     if (configData.paused) {
-      pill.textContent = '⏸ Paused';
       pill.classList.add('paused');
+      txt.textContent = 'Dijeda';
     } else {
-      pill.textContent = '● Aktif';
       pill.classList.remove('paused');
+      txt.textContent = 'Aktif';
     }
     const lastCek = stateData.lastCheckedAt
       ? new Date(stateData.lastCheckedAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB'
       : 'Belum pernah';
-    document.getElementById('statusBar').textContent = `Cek: ${lastCek} • ${(configData.lang || 'id').toUpperCase()}`;
+    document.getElementById('statusBar').textContent = `Cek terakhir: ${lastCek} • ${(configData.lang || 'id').toUpperCase()}`;
   }
 
-  async function loadAll() {
+  function updateStats() {
+    const list = parseTrackedIds();
+    let ja = 0, ko = 0, zh = 0;
+    for (const item of list) {
+      const lang = String(stateData.meta?.[item.id]?.origLang || '').toLowerCase();
+      if (lang === 'ja') ja++;
+      else if (lang === 'ko') ko++;
+      else if (lang.startsWith('zh')) zh++;
+    }
+    document.getElementById('statTotal').textContent = list.length;
+    document.getElementById('statJa').textContent = ja;
+    document.getElementById('statKo').textContent = ko;
+    document.getElementById('statZh').textContent = zh;
+    document.getElementById('countBadge').textContent = list.length;
+  }
+
+  async function loadAll(manual = false) {
     const { owner, repo, token } = getAuth();
     document.getElementById('cfgOwner').value = owner;
     document.getElementById('cfgRepo').value = repo;
@@ -448,9 +1864,12 @@
 
     if (!token) {
       document.getElementById('authCard').classList.remove('hidden');
-      document.getElementById('statusBar').textContent = 'Masukkan token dulu';
+      document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
       return;
     }
+
+    const rIcon = document.getElementById('refreshIcon');
+    if (rIcon) rIcon.classList.add('spin');
 
     try {
       const [linksRes, stateRes, cfgRes, runsRes] = await Promise.all([
@@ -464,92 +1883,331 @@
       if (stateRes) stateData = JSON.parse(fromBase64(stateRes.content));
       if (cfgRes) configData = { ...configData, ...JSON.parse(fromBase64(cfgRes.content)) };
 
-      document.getElementById('setLang').value = configData.lang || 'id';
+      document.getElementById('ddLang').setValue(configData.lang || 'id');
       document.getElementById('setHeartbeat').checked = configData.dailyHeartbeat !== false;
       document.getElementById('setPaused').checked = Boolean(configData.paused);
 
       updateHeaderStatus();
+      updateStats();
 
       if (runsRes?.workflow_runs?.[0]) {
         const r = runsRes.workflow_runs[0];
-        const st = r.status === 'completed' ? (r.conclusion === 'success' ? '✅ Sukses' : `❌ ${r.conclusion}`) : `⏳ ${r.status}`;
-        document.getElementById('lastRunInfo').textContent = `Run terakhir #${r.run_number}: ${st}`;
+        const st = r.status === 'completed'
+          ? (r.conclusion === 'success' ? 'Sukses' : r.conclusion)
+          : r.status;
+        document.getElementById('lastRunInfo').textContent = `Workflow Run #${r.run_number} • Status: ${st}`;
       }
 
       renderList();
-      hydrateMissingMeta(parseTrackedIds().map(x => x.id));
+      await hydrateMissingOnly(parseTrackedIds().map(x => x.id));
+      if (manual) toast('Daftar & status diperbarui', 'ok');
     } catch (e) {
-      toast(e.message, true);
-      document.getElementById('statusBar').textContent = 'Error koneksi';
+      toast(e.message, 'err');
+      document.getElementById('statusBar').textContent = 'Gagal terhubung';
+    } finally {
+      if (rIcon) rIcon.classList.remove('spin');
     }
   }
 
   function parseTrackedIds() {
     const items = [];
+    let idx = 0;
     for (const raw of linksRaw.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith('#')) continue;
       const id = line.match(UUID_RE)?.[0]?.toLowerCase();
-      if (id && !items.some(x => x.id === id)) items.push({ id, url: line });
+      if (id && !items.some(x => x.id === id)) {
+        items.push({ id, url: line, orderIdx: idx++ });
+      }
     }
     return items;
   }
 
   function renderList() {
-    const list = parseTrackedIds();
-    document.getElementById('countBadge').textContent = list.length;
+    const rawList = parseTrackedIds();
+    updateStats();
+
+    const targetLangUpper = (configData.lang || 'id').toUpperCase();
     const q = document.getElementById('filterInput').value.toLowerCase().trim();
 
-    const filtered = list.filter(x => {
+    const filtered = rawList.filter(x => {
       const m = stateData.meta?.[x.id] || {};
+      const latest = getLatestInfo(x.id);
       const title = (m.title || x.id).toLowerCase();
-      const matchText = title.includes(q) || x.id.includes(q);
+      const genres = (m.genres || []).join(' ').toLowerCase();
+      const group = (latest?.group || m.latestGroup || '').toLowerCase();
+      const matchText = !q || title.includes(q) || genres.includes(q) || group.includes(q) || x.id.includes(q);
       if (!matchText) return false;
-      if (activeTypeFilter === 'all') return true;
-      const lang = String(m.origLang || '').toLowerCase();
-      if (activeTypeFilter === 'zh') return lang.startsWith('zh');
-      return lang === activeTypeFilter;
+
+      if (activeTypeFilter !== 'all') {
+        const lang = String(m.origLang || '').toLowerCase();
+        if (activeTypeFilter === 'zh') {
+          if (!lang.startsWith('zh')) return false;
+        } else if (lang !== activeTypeFilter) {
+          return false;
+        }
+      }
+
+      if (currentStatus !== 'all') {
+        if (currentStatus === 'has_lang') {
+          const seenLen = stateData.seen?.[x.id]?.length || 0;
+          if ((!latest || latest.noneFound) && seenLen === 0) return false;
+        } else if (m.status !== currentStatus) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      const mA = stateData.meta?.[a.id] || {};
+      const mB = stateData.meta?.[b.id] || {};
+
+      if (currentSort === 'latest') {
+        const tsA = getLatestInfo(a.id)?.ts || 0;
+        const tsB = getLatestInfo(b.id)?.ts || 0;
+        if (tsB !== tsA) return tsB - tsA;
+        const updA = mA.updatedAt ? new Date(mA.updatedAt).getTime() : 0;
+        const updB = mB.updatedAt ? new Date(mB.updatedAt).getTime() : 0;
+        if (updB !== updA) return updB - updA;
+        return b.orderIdx - a.orderIdx;
+      }
+      if (currentSort === 'added_desc') return b.orderIdx - a.orderIdx;
+      if (currentSort === 'title_asc') return (mA.title || a.id).localeCompare(mB.title || b.id);
+      if (currentSort === 'title_desc') return (mB.title || b.id).localeCompare(mA.title || a.id);
+      if (currentSort === 'chapters_desc') {
+        return (stateData.seen?.[b.id]?.length || 0) - (stateData.seen?.[a.id]?.length || 0);
+      }
+      return 0;
     });
 
     const container = document.getElementById('mangaList');
+    container.className = viewMode === 'grid' ? 'manga-grid' : 'manga-list';
+
     if (!filtered.length) {
-      container.innerHTML = `<div class="sub" style="text-align:center;padding:24px 0">Tidak ada komik di kategori ini.</div>`;
+      container.style.display = 'block';
+      container.innerHTML = `
+        <div class="empty-state">
+          <div style="font-weight:600;color:var(--text-soft);margin-bottom:6px">Tidak ada komik yang cocok</div>
+          <div style="font-size:0.78rem;margin-bottom:12px">Coba ubah kata kunci pencarian atau reset filter aktif.</div>
+          <button type="button" class="btn-ghost btn-sm" onclick="resetAllFilters()">Reset Filter</button>
+        </div>
+      `;
+      return;
+    }
+    container.style.display = '';
+
+    const now = Date.now();
+    const DAY_MS = 24 * 3600 * 1000;
+
+    if (viewMode === 'grid') {
+      container.innerHTML = filtered.map((item, index) => {
+        const m = stateData.meta?.[item.id] || {};
+        const title = m.title || item.id;
+        const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+        const coverSrc = proxyCover(rawCover);
+        const type = getTypeInfo(m.origLang);
+        const st = STATUS_MAP[m.status];
+
+        const latest = getLatestInfo(item.id);
+        const seenArr = stateData.seen?.[item.id];
+        const seenCount = Array.isArray(seenArr) ? seenArr.length : 0;
+        const isFresh = latest?.ts && (now - latest.ts) < (3 * DAY_MS);
+
+        let chBadgeHtml = '';
+        let timeText = '';
+        if (latest && !latest.noneFound && latest.ts) {
+          const chTxt = latest.chNum && latest.chNum !== 'Oneshot' ? `Ch. ${esc(latest.chNum)}` : 'Oneshot';
+          chBadgeHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>`;
+          timeText = formatRelativeTime(latest.ts);
+        } else if (latest?.noneFound) {
+          chBadgeHtml = `<span class="ch-badge none">Belum ada ${targetLangUpper}</span>`;
+          timeText = '0 chapter';
+        } else {
+          chBadgeHtml = `<span class="ch-badge none">${seenCount > 0 ? `${seenCount} ch tersimpan` : 'Baru ditambah'}</span>`;
+          timeText = isSyncingFeed ? 'Memuat...' : 'Klik Cek Update';
+        }
+
+        return `
+          <article class="grid-card ${isFresh ? 'is-recent' : ''}">
+            <div class="grid-poster">
+              <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">
+                <img class="grid-cover-img" src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
+                <div class="grid-gradient"></div>
+              </a>
+              <div class="grid-top-bar">
+                <span class="grid-type-pill">
+                  ${renderFlagHtml(type.flag, true)}
+                  <span>${type.label}</span>
+                </span>
+                <div class="grid-top-actions">
+                  <button type="button" class="grid-mini-btn" title="Salin Link MangaDex" onclick="copyMangaLink('${item.id}', this)">
+                    ${ICONS.copy}
+                  </button>
+                  <button type="button" class="grid-mini-btn del" title="Hapus" onclick="askRemoveManga('${item.id}')">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="grid-bottom-overlay">
+                <span class="grid-rank">#${index + 1}</span>
+                ${st ? `<span class="badge ${st.cls}" style="padding:2px 6px;font-size:0.62rem">${st.label}</span>` : ''}
+              </div>
+            </div>
+            <div class="grid-body">
+              <div class="grid-title">
+                <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">${esc(title)}</a>
+              </div>
+              <div class="grid-footer">
+                <div class="grid-ch-row">${chBadgeHtml}</div>
+                ${latest?.group ? `
+                  <div class="grid-time" style="color:#94a3b8" title="${esc(latest.group)}">
+                    ${ICONS.users}
+                    <span style="overflow:hidden;text-overflow:ellipsis">${esc(latest.group)}</span>
+                  </div>
+                ` : ''}
+                <div class="grid-time ${isFresh ? 'fresh' : ''}">
+                  ${ICONS.clock}
+                  <span>${timeText}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
       return;
     }
 
-    container.innerHTML = filtered.map(item => {
+    container.innerHTML = filtered.map((item, index) => {
       const m = stateData.meta?.[item.id] || {};
       const title = m.title || item.id;
-      const coverUrl = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : FALLBACK_COVER;
+      const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+      const coverSrc = proxyCover(rawCover);
       const type = getTypeInfo(m.origLang);
       const st = STATUS_MAP[m.status];
+
+      const latest = getLatestInfo(item.id);
       const seenArr = stateData.seen?.[item.id];
-      const seenText = Array.isArray(seenArr) ? `📑 ${seenArr.length} chapter tersimpan` : '⏳ Menunggu cek pertama';
+      const seenCount = Array.isArray(seenArr) ? seenArr.length : 0;
+      const isFresh = latest?.ts && (now - latest.ts) < (3 * DAY_MS);
+
+      let chPillHtml = '';
+      let timePartHtml = '';
+      if (latest && !latest.noneFound && latest.ts) {
+        const chTxt = latest.chNum && latest.chNum !== 'Oneshot' ? `Ch. ${esc(latest.chNum)}` : 'Oneshot';
+        chPillHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>`;
+        timePartHtml = `
+          <span class="meta-chip ${isFresh ? 'fresh' : ''}">
+            ${ICONS.clock}
+            <span>${formatRelativeTime(latest.ts)}</span>
+          </span>
+        `;
+      } else if (latest?.noneFound) {
+        chPillHtml = `<span class="ch-badge none">Belum ada Ch. ${targetLangUpper}</span>`;
+      } else {
+        chPillHtml = `<span class="ch-badge none">${isSyncingFeed ? 'Memuat info...' : 'Baru ditambah'}</span>`;
+      }
 
       return `
-        <div class="manga-card">
+        <article class="manga-card ${isFresh ? 'is-recent' : ''}">
           <div class="cover-wrap">
-            <img src="${esc(coverUrl)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'" />
+            <img src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
+            <span class="rank-tag">#${index + 1}</span>
           </div>
           <div class="info">
-            <div class="title"><a href="https://mangadex.org/title/${item.id}" target="_blank">${esc(title)}</a></div>
+            <div class="title">
+              <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">${esc(title)}</a>
+            </div>
             <div class="badges">
-              <span class="badge ${type.cls}">${type.flag} ${type.label}</span>
+              <span class="badge ${type.cls}">
+                ${renderFlagHtml(type.flag, true)}
+                <span>${type.label}</span>
+              </span>
               ${st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''}
             </div>
-            <div class="ch-info">${seenText}</div>
+            ${latest?.group ? `
+              <div class="uploader-chip" title="Scanlator / Uploader: ${esc(latest.group)}">
+                ${ICONS.users}
+                <span style="overflow:hidden;text-overflow:ellipsis">${esc(latest.group)}</span>
+              </div>
+            ` : ''}
+            <div class="meta-line">
+              ${chPillHtml}
+              ${timePartHtml}
+              ${seenCount > 0 ? `
+                <span class="meta-chip">
+                  ${ICONS.book}
+                  <span>${seenCount} ch</span>
+                </span>
+              ` : ''}
+            </div>
           </div>
           <div class="actions">
-            <a href="https://mangadex.org/title/${item.id}" target="_blank" style="text-decoration:none">
-              <button type="button" class="icon-btn" title="Buka di MangaDex">↗</button>
+            <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener" style="text-decoration:none">
+              <button type="button" class="icon-btn" title="Buka di MangaDex">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button>
             </a>
-            <button type="button" class="icon-btn danger" title="Hapus" onclick="removeManga('${item.id}')">🗑</button>
+            <button type="button" class="icon-btn" title="Salin Link MangaDex" onclick="copyMangaLink('${item.id}', this)">
+              ${ICONS.copy}
+            </button>
+            <button type="button" class="icon-btn danger" title="Hapus dari daftar" onclick="askRemoveManga('${item.id}')">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
   }
 
+  /* ---------- DELETE CONFIRMATION MODAL ---------- */
+  function askRemoveManga(id) {
+    pendingDeleteId = id;
+    const m = stateData.meta?.[id] || {};
+    const type = getTypeInfo(m.origLang);
+    const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+
+    const coverEl = document.getElementById('delModalCover');
+    coverEl.dataset.raw = rawCover;
+    delete coverEl.dataset.triedDirect;
+    coverEl.onerror = () => handleImgErr(coverEl);
+    coverEl.src = proxyCover(rawCover);
+
+    document.getElementById('delModalTitle').textContent = m.title || id;
+    document.getElementById('delModalMeta').textContent = `${type.label} • ID: ${id.slice(0, 8)}...`;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirmModal() {
+    pendingDeleteId = null;
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+
+  async function executeRemoveManga() {
+    if (!pendingDeleteId) return;
+    const targetId = pendingDeleteId;
+    const btn = document.getElementById('btnConfirmDel');
+    btn.disabled = true;
+    btn.textContent = 'Menghapus...';
+
+    try {
+      const kept = linksRaw.split(/\r?\n/).filter(line => {
+        const found = line.trim().match(UUID_RE)?.[0]?.toLowerCase();
+        return found !== targetId;
+      });
+      await saveLinksFile(kept.join('\n'), `web: remove ${targetId.slice(0, 8)}`);
+      closeConfirmModal();
+      toast('Komik berhasil dihapus dari daftar', 'ok');
+    } catch (e) {
+      toast(e.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Ya, Hapus</span>`;
+    }
+  }
+
+  /* ---------- CRUD & ACTIONS ---------- */
   async function saveLinksFile(newContent, commitMsg) {
     const latest = await ghApi('/contents/mangadex_links.txt');
     const body = {
@@ -572,16 +2230,13 @@
 
     let cleanUrl = `https://mangadex.org/title/${id}`;
     try {
-      const res = await fetch(`https://api.mangadex.org/manga/${id}?includes[]=cover_art`);
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data) {
-          const parsed = parseMdItem(json.data);
-          stateData.meta = stateData.meta || {};
-          stateData.meta[id] = parsed;
-          const slug = parsed.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-          if (slug) cleanUrl += '/' + slug;
-        }
+      const json = await mdApiFetch(`/manga/${id}?includes[]=cover_art`);
+      if (json?.data) {
+        const parsed = parseMdItem(json.data);
+        stateData.meta = stateData.meta || {};
+        stateData.meta[id] = parsed;
+        const slug = parsed.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+        if (slug) cleanUrl += '/' + slug;
       }
     } catch {}
     return cleanUrl;
@@ -589,46 +2244,39 @@
 
   async function addFromLinks() {
     const raw = document.getElementById('linkInput').value.trim();
-    if (!raw) return toast('Tempel link dulu!', true);
+    if (!raw) return toast('Tempel link MangaDex terlebih dahulu', 'err');
     const btn = document.getElementById('btnAddLinks');
-    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
 
     try {
       const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const addedUrls = [];
+      const addedIds = [];
       for (const l of lines) {
         if (/\/chapter\//i.test(l)) continue;
+        const id = l.match(UUID_RE)?.[0]?.toLowerCase();
         const res = await addSingleId(l);
-        if (res && res !== 'exists') addedUrls.push(res);
+        if (res && res !== 'exists') {
+          addedUrls.push(res);
+          if (id) addedIds.push(id);
+        }
       }
       if (!addedUrls.length) {
-        toast('Link tidak valid atau sudah ada di daftar', true);
+        toast('Link tidak valid atau sudah ada di daftar', 'err');
       } else {
         const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
         const updated = linksRaw + prefix + addedUrls.join('\n') + '\n';
         await saveLinksFile(updated, `web: add ${addedUrls.length} manga`);
         document.getElementById('linkInput').value = '';
-        toast(`✔ ${addedUrls.length} komik ditambahkan!`);
+        toast(`${addedUrls.length} komik berhasil ditambahkan`, 'ok');
+        hydrateMissingOnly(addedIds);
       }
     } catch (e) {
-      toast(e.message, true);
+      toast(e.message, 'err');
     } finally {
-      btn.disabled = false; btn.textContent = 'Tambahkan ke Daftar';
-    }
-  }
-
-  async function removeManga(id) {
-    const title = stateData.meta?.[id]?.title || id;
-    if (!confirm(`Hapus "${title}" dari daftar pantauan?`)) return;
-    try {
-      const kept = linksRaw.split(/\r?\n/).filter(line => {
-        const found = line.trim().match(UUID_RE)?.[0]?.toLowerCase();
-        return found !== id;
-      });
-      await saveLinksFile(kept.join('\n'), `web: remove ${id.slice(0, 8)}`);
-      toast('✔ Komik dihapus');
-    } catch (e) {
-      toast(e.message, true);
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Tambahkan ke Daftar</span>`;
     }
   }
 
@@ -636,20 +2284,19 @@
     const q = document.getElementById('searchInput').value.trim();
     if (!q) return;
     const box = document.getElementById('searchResults');
-    box.innerHTML = '<div class="sub" style="text-align:center;padding:12px">Mencari di MangaDex...</div>';
+    box.innerHTML = '<div class="empty-state" style="padding:18px">Mencari di MangaDex...</div>';
     try {
       const qs = new URLSearchParams();
       qs.append('title', q);
-      qs.append('limit', '8');
+      qs.append('limit', '10');
       qs.append('order[followedCount]', 'desc');
       qs.append('includes[]', 'cover_art');
       ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
 
-      const res = await fetch(`https://api.mangadex.org/manga?${qs}`);
-      const data = await res.json();
+      const data = await mdApiFetch(`/manga?${qs}`);
       const tracked = new Set(parseTrackedIds().map(x => x.id));
       if (!data.data?.length) {
-        box.innerHTML = '<div class="sub" style="text-align:center;padding:12px">Tidak ditemukan.</div>';
+        box.innerHTML = '<div class="empty-state" style="padding:18px">Komik tidak ditemukan.</div>';
         return;
       }
 
@@ -661,57 +2308,68 @@
         const langs = m.attributes.availableTranslatedLanguages || [];
         const hasLang = langs.includes(targetLang);
         const isAdded = tracked.has(m.id);
+        const rawCov = parsed.cover || '';
 
         return `
-          <div class="manga-card" style="background:#090d16">
+          <div class="manga-card">
             <div class="cover-wrap">
-              <img src="${esc(parsed.cover || FALLBACK_COVER)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'" />
+              <img src="${esc(proxyCover(rawCov))}" data-raw="${esc(rawCov)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
             </div>
             <div class="info">
-              <div class="title">${esc(parsed.title)}</div>
+              <div class="title">
+                <a href="https://mangadex.org/title/${m.id}" target="_blank" rel="noopener">${esc(parsed.title)}</a>
+              </div>
               <div class="badges">
-                <span class="badge ${type.cls}">${type.flag} ${type.label}</span>
+                <span class="badge ${type.cls}">
+                  ${renderFlagHtml(type.flag, true)}
+                  <span>${type.label}</span>
+                </span>
                 ${st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''}
-                <span class="badge" style="background:${hasLang ? 'rgba(16,185,129,0.14);color:#34d399' : 'rgba(239,68,68,0.14);color:#f87171'}">
-                  ${hasLang ? `✅ Ada ${targetLang.toUpperCase()}` : `⚠️ No ${targetLang.toUpperCase()}`}
+                <span class="badge" style="background:${hasLang ? 'var(--emerald-soft);color:#34d399' : 'var(--rose-soft);color:#fb7185'}">
+                  ${hasLang ? `Ada ${targetLang.toUpperCase()}` : `No ${targetLang.toUpperCase()}`}
                 </span>
               </div>
             </div>
-            <button class="${isAdded ? 'ghost' : 'green'}" style="padding:8px 11px;font-size:0.78rem" ${isAdded ? 'disabled' : ''} onclick="quickAdd('${m.id}', this)">
-              ${isAdded ? 'Ada' : '+ Add'}
+            <button type="button" class="${isAdded ? 'btn-ghost' : 'btn-emerald'} btn-sm" ${isAdded ? 'disabled' : ''} onclick="quickAdd('${m.id}', this)">
+              ${isAdded ? 'Tersimpan' : '+ Tambah'}
             </button>
           </div>
         `;
       }).join('');
     } catch (e) {
-      box.innerHTML = `<div class="sub" style="color:var(--red)">Gagal mencari: ${esc(e.message)}</div>`;
+      box.innerHTML = `<div class="empty-state" style="color:#fb7185">Gagal mencari: ${esc(e.message)}</div>`;
     }
   }
 
   async function quickAdd(id, btn) {
-    btn.disabled = true; btn.textContent = '...';
+    btn.disabled = true;
+    btn.textContent = '...';
     try {
       const url = await addSingleId(id);
       if (url && url !== 'exists') {
         const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
         await saveLinksFile(linksRaw + prefix + url + '\n', `web: add ${id.slice(0, 8)}`);
-        btn.className = 'ghost';
-        btn.textContent = 'Ada';
-        toast('✔ Komik ditambahkan!');
+        btn.className = 'btn-ghost btn-sm';
+        btn.textContent = 'Tersimpan';
+        toast('Komik ditambahkan ke daftar', 'ok');
+        hydrateMissingOnly([id]);
       }
     } catch (e) {
-      btn.disabled = false; btn.textContent = '+ Add';
-      toast(e.message, true);
+      btn.disabled = false;
+      btn.textContent = '+ Tambah';
+      toast(e.message, 'err');
     }
   }
 
   async function saveConfig() {
     const btn = document.getElementById('btnSaveCfg');
-    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
     try {
       const latest = await ghApi('/contents/watcher_config.json');
+      const selectedLang = document.getElementById('ddLang')._value || 'id';
       const newCfg = {
-        lang: document.getElementById('setLang').value,
+        lang: selectedLang,
         dailyHeartbeat: document.getElementById('setHeartbeat').checked,
         paused: document.getElementById('setPaused').checked
       };
@@ -725,30 +2383,37 @@
       });
       configData = newCfg;
       updateHeaderStatus();
-      toast('✔ Pengaturan disimpan!');
+      toast('Pengaturan berhasil disimpan', 'ok');
     } catch (e) {
-      toast(e.message, true);
+      toast(e.message, 'err');
     } finally {
-      btn.disabled = false; btn.textContent = 'Simpan Pengaturan';
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Simpan Pengaturan</span>`;
     }
   }
 
   async function triggerRun() {
     const btn = document.getElementById('btnRun');
-    btn.disabled = true; btn.textContent = 'Memicu...';
+    btn.disabled = true;
+    btn.textContent = 'Memicu Workflow...';
     try {
       await ghApi('/actions/workflows/watcher.yml/dispatches', {
         method: 'POST',
         body: JSON.stringify({ ref: 'main' })
       });
-      toast('✔ Watcher dijalankan! Cek Discord sebentar lagi.');
+      toast('Watcher dijalankan, cek Discord sebentar lagi', 'ok');
     } catch (e) {
-      toast(e.message, true);
+      toast(e.message, 'err');
     } finally {
-      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ Cek Update Sekarang'; }, 4000);
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Cek Update Sekarang</span>`;
+      }, 4000);
     }
   }
 
+  initDropdowns();
+  setViewMode(viewMode);
   loadAll();
 </script>
 </body>
