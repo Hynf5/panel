@@ -2,145 +2,275 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Kaikomik Watcher Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Kaikomik Watcher</title>
   <style>
     :root {
-      --bg: #0d1117; --card: #161b22; --border: #30363d;
-      --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
-      --green: #2ea043; --red: #da3633; --orange: #d29922;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --purple: #a855f7;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 640px; margin-inline: auto; padding-bottom: 60px; }
-    h1 { font-size: 1.2rem; margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; }
-    .sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card-title { font-size: 0.9rem; font-weight: 600; margin: 0 0 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding-bottom: 84px; max-width: 640px; margin-inline: auto;
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid; place-items: center; font-size: 1.1rem; font-weight: 700;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .brand h1 { font-size: 1.05rem; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+    .brand .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 600;
+      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .status-pill.paused {
+      background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .wrap { padding: 14px 16px; }
+
+    /* CARDS & INPUTS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .card-title {
+      font-size: 0.88rem; font-weight: 700; margin: 0 0 10px;
+      color: #e5e7eb; display: flex; justify-content: space-between; align-items: center;
+    }
     input, select, textarea {
-      width: 100%; background: #010409; border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 10px;
+      width: 100%; background: #090d16; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 13px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 10px;
+      transition: border-color .15s;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
     .row { display: flex; gap: 8px; }
     .row > * { flex: 1; }
+
     button {
-      border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem;
-      cursor: pointer; color: #fff; background: var(--accent); transition: opacity .15s;
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; color: #fff; background: var(--accent); transition: transform .1s, opacity .15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.green { background: var(--green); }
-    button.red { background: var(--red); padding: 6px 10px; font-size: 0.78rem; }
-    button.ghost { background: #21262d; border: 1px solid var(--border); color: var(--text); }
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-    .tab { flex: 1; text-align: center; padding: 9px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .tab.active { background: #1f2937; color: var(--accent); border-color: var(--accent); }
-    .manga-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: center; }
-    .manga-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .cover { width: 46px; height: 64px; object-fit: cover; border-radius: 6px; background: #21262d; flex-shrink: 0; }
+    button.green { background: linear-gradient(135deg, #10b981, #059669); }
+    button.ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.icon-btn {
+      width: 34px; height: 34px; padding: 0; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    button.icon-btn.danger:hover, button.icon-btn.danger:active {
+      background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* NAV TABS */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface); padding: 5px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab {
+      text-align: center; padding: 8px 6px; border-radius: 9px;
+      font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      transition: all .15s;
+    }
+    .tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px var(--accent-glow); }
+
+    /* TYPE FILTER PILLS */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 5px 11px; border-radius: 99px; font-size: 0.75rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .pill.active { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border-color: rgba(59, 130, 246, 0.45); }
+
+    /* MANGA CARDS */
+    .manga-list { display: flex; flex-direction: column; gap: 10px; }
+    .manga-card {
+      display: flex; gap: 12px; padding: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      align-items: center; transition: border-color .15s;
+    }
+    .cover-wrap {
+      width: 62px; height: 88px; border-radius: 9px; overflow: hidden;
+      background: var(--surface-2); flex-shrink: 0; position: relative;
+      border: 1px solid var(--border);
+    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .info { flex: 1; min-width: 0; }
-    .title { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title {
+      font-weight: 700; font-size: 0.92rem; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
     .title a { color: var(--text); text-decoration: none; }
-    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
-    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; background: #21262d; color: var(--accent); margin-right: 4px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+    }
+    .type-ja { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .type-ko { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .type-zh { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .type-other { background: rgba(156, 163, 175, 0.16); color: #d1d5db; border: 1px solid rgba(156, 163, 175, 0.3); }
+
+    .st-ongoing { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .st-completed { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; }
+    .st-hiatus { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .st-cancelled { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+
+    .ch-info { font-size: 0.73rem; color: var(--muted); margin-top: 5px; }
+    .actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+    /* SWITCH & TOAST */
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-of-type { border-bottom: none; margin-bottom: 10px; }
     .toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #1f6feb; color: #fff; padding: 10px 16px; border-radius: 20px;
-      font-size: 0.85rem; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,.5);
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #2563eb; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.6);
       display: none; z-index: 99; max-width: 90%; text-align: center;
     }
-    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
-    .switch-row:last-of-type { border-bottom: none; margin-bottom: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <h1>
-    <span>📚 Kaikomik Watcher</span>
-    <button class="ghost" style="padding:5px 10px;font-size:0.75rem" onclick="toggleAuth()">🔑 Token</button>
-  </h1>
-  <div class="sub" id="statusBar">Memuat status...</div>
-
-  <!-- AUTH BOX -->
-  <div class="card hidden" id="authCard">
-    <div class="card-title">Koneksi GitHub API</div>
-    <div class="row">
-      <input id="cfgOwner" placeholder="Username" value="Hynf5" />
-      <input id="cfgRepo" placeholder="Repo" value="md-watcher" />
+  <!-- TOP HEADER -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <h1>Kaikomik Watcher</h1>
+        <div class="sub" id="statusBar">Memuat status...</div>
+      </div>
     </div>
-    <input id="cfgToken" type="password" placeholder="Tempel github_pat_... (izin Contents & Actions)" />
-    <button class="green" style="width:100%" onclick="saveAuth()">Simpan & Hubungkan</button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="status-pill" id="botStatePill">● Aktif</span>
+      <button class="ghost" style="padding:6px 10px;font-size:0.78rem" onclick="toggleAuth()">🔑</button>
+    </div>
   </div>
 
-  <!-- TABS -->
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('list', this)">📋 Daftar (<span id="countBadge">0</span>)</div>
-    <div class="tab" onclick="switchTab('add', this)">➕ Tambah</div>
-    <div class="tab" onclick="switchTab('settings', this)">⚙️ Settings</div>
-  </div>
-
-  <!-- TAB: LIST -->
-  <div id="tab-list">
-    <div class="card" style="padding:10px 14px">
+  <div class="wrap">
+    <!-- AUTH BOX -->
+    <div class="card hidden" id="authCard">
+      <div class="card-title">Koneksi GitHub Repository</div>
       <div class="row">
-        <button class="green" id="btnRun" onclick="triggerRun()">▶ Cek Update Sekarang</button>
-        <button class="ghost" onclick="loadAll()">🔄 Refresh</button>
+        <input id="cfgOwner" placeholder="Username" value="Hynf5" />
+        <input id="cfgRepo" placeholder="Repo Bot" value="md-watcher" />
       </div>
-      <div id="lastRunInfo" style="font-size:0.76rem;color:var(--muted);margin-top:8px;text-align:center"></div>
+      <input id="cfgToken" type="password" placeholder="Tempel github_pat_... (izin Contents & Actions)" />
+      <button class="green" style="width:100%" onclick="saveAuth()">Simpan & Hubungkan</button>
     </div>
 
-    <div class="card">
-      <input id="filterInput" placeholder="Filter judul di daftar..." oninput="renderList()" style="margin-bottom:6px" />
-      <div id="mangaList"><div class="sub" style="text-align:center;padding:20px 0">Memuat daftar komik...</div></div>
-    </div>
-  </div>
-
-  <!-- TAB: ADD -->
-  <div id="tab-add" class="hidden">
-    <div class="card">
-      <div class="card-title">Tempel Link MangaDex</div>
-      <textarea id="linkInput" rows="3" placeholder="Tempel 1 atau banyak link https://mangadex.org/title/... (pisahkan baris baru)"></textarea>
-      <button class="green" style="width:100%" id="btnAddLinks" onclick="addFromLinks()">Tambahkan ke Daftar</button>
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('list', this)">📋 Daftar (<span id="countBadge">0</span>)</div>
+      <div class="tab" onclick="switchTab('add', this)">➕ Tambah</div>
+      <div class="tab" onclick="switchTab('settings', this)">⚙️ Settings</div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Cari Judul di MangaDex</div>
-      <div class="row">
-        <input id="searchInput" placeholder="Ketik judul komik..." onkeydown="if(event.key==='Enter')searchMD()" style="margin-bottom:0" />
-        <button style="flex:0 0 auto" onclick="searchMD()">Cari</button>
-      </div>
-      <div id="searchResults" style="margin-top:10px"></div>
-    </div>
-  </div>
-
-  <!-- TAB: SETTINGS -->
-  <div id="tab-settings" class="hidden">
-    <div class="card">
-      <div class="card-title">Pengaturan Watcher</div>
-      <label style="font-size:0.8rem;color:var(--muted)">Bahasa Chapter Target</label>
-      <select id="setLang">
-        <option value="id">Indonesia (ID)</option>
-        <option value="en">English (EN)</option>
-        <option value="ja">Japanese (JA)</option>
-      </select>
-
-      <div class="switch-row">
-        <div>
-          <div style="font-size:0.88rem;font-weight:600">Laporan Harian (07:00 WIB)</div>
-          <div style="font-size:0.75rem;color:var(--muted)">Kirim status bot aktif 1x sehari ke Discord</div>
+    <!-- TAB: LIST -->
+    <div id="tab-list">
+      <div class="card" style="padding:12px">
+        <div class="row">
+          <button class="green" id="btnRun" onclick="triggerRun()">▶ Cek Update Sekarang</button>
+          <button class="ghost" style="flex:0 0 auto" onclick="loadAll()">🔄 Refresh</button>
         </div>
-        <input type="checkbox" id="setHeartbeat" style="width:20px;height:20px;margin:0" />
+        <div id="lastRunInfo" style="font-size:0.75rem;color:var(--muted);margin-top:8px;text-align:center"></div>
       </div>
 
-      <div class="switch-row">
-        <div>
-          <div style="font-size:0.88rem;font-weight:600;color:var(--orange)">Pause Watcher</div>
-          <div style="font-size:0.75rem;color:var(--muted)">Hentikan pengecekan sementara tanpa matikan cron</div>
+      <input id="filterInput" placeholder="🔍 Cari judul komik di daftar..." oninput="renderList()" />
+
+      <div class="pills" id="typePills">
+        <div class="pill active" onclick="setTypeFilter('all', this)">Semua</div>
+        <div class="pill" onclick="setTypeFilter('ja', this)">🇯🇵 Manga</div>
+        <div class="pill" onclick="setTypeFilter('ko', this)">🇰🇷 Manhwa</div>
+        <div class="pill" onclick="setTypeFilter('zh', this)">🇨🇳 Manhua</div>
+      </div>
+
+      <div class="manga-list" id="mangaList">
+        <div class="sub" style="text-align:center;padding:24px 0">Memuat daftar komik...</div>
+      </div>
+    </div>
+
+    <!-- TAB: ADD -->
+    <div id="tab-add" class="hidden">
+      <div class="card">
+        <div class="card-title">Tempel Link MangaDex</div>
+        <textarea id="linkInput" rows="3" placeholder="Tempel 1 atau banyak link https://mangadex.org/title/... (pisahkan baris baru)"></textarea>
+        <button class="green" style="width:100%" id="btnAddLinks" onclick="addFromLinks()">Tambahkan ke Daftar</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cari Judul di MangaDex</div>
+        <div class="row" style="margin-bottom:8px">
+          <input id="searchInput" placeholder="Ketik judul komik..." onkeydown="if(event.key==='Enter')searchMD()" style="margin-bottom:0" />
+          <button style="flex:0 0 auto" onclick="searchMD()">Cari</button>
         </div>
-        <input type="checkbox" id="setPaused" style="width:20px;height:20px;margin:0" />
+        <div class="manga-list" id="searchResults"></div>
       </div>
+    </div>
 
-      <button class="green" style="width:100%" id="btnSaveCfg" onclick="saveConfig()">Simpan Pengaturan</button>
+    <!-- TAB: SETTINGS -->
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-title">Pengaturan Watcher</div>
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:5px">Bahasa Chapter Target</label>
+        <select id="setLang">
+          <option value="id">🇮🇩 Indonesia (ID)</option>
+          <option value="en">🇬🇧 English (EN)</option>
+          <option value="ja">🇯🇵 Japanese (JA)</option>
+        </select>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-size:0.88rem;font-weight:600">Laporan Harian (07:00 WIB)</div>
+            <div style="font-size:0.74rem;color:var(--muted)">Kirim status bot aktif 1x sehari ke Discord</div>
+          </div>
+          <input type="checkbox" id="setHeartbeat" style="width:20px;height:20px;margin:0;accent-color:var(--green)" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-size:0.88rem;font-weight:600;color:var(--orange)">Pause Watcher</div>
+            <div style="font-size:0.74rem;color:var(--muted)">Hentikan pengecekan sementara tanpa matikan cron</div>
+          </div>
+          <input type="checkbox" id="setPaused" style="width:20px;height:20px;margin:0;accent-color:var(--orange)" />
+        </div>
+
+        <button class="green" style="width:100%" id="btnSaveCfg" onclick="saveConfig()">Simpan Pengaturan</button>
+      </div>
     </div>
   </div>
 
@@ -148,16 +278,42 @@
 
 <script>
   const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  const FALLBACK_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='170' viewBox='0 0 120 170'%3E%3Crect width='120' height='170' fill='%231a2234'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236b7280' font-family='sans-serif' font-size='28'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E";
+
+  const TYPE_MAP = {
+    ja: { label: 'Manga', flag: '🇯🇵', cls: 'type-ja' },
+    ko: { label: 'Manhwa', flag: '🇰🇷', cls: 'type-ko' },
+    zh: { label: 'Manhua', flag: '🇨🇳', cls: 'type-zh' },
+    'zh-hk': { label: 'Manhua', flag: '🇨🇳', cls: 'type-zh' },
+    other: { label: 'Komik', flag: '📚', cls: 'type-other' }
+  };
+
+  const STATUS_MAP = {
+    ongoing: { label: 'Ongoing', cls: 'st-ongoing' },
+    completed: { label: 'Tamat', cls: 'st-completed' },
+    hiatus: { label: 'Hiatus', cls: 'st-hiatus' },
+    cancelled: { label: 'Batal', cls: 'st-cancelled' }
+  };
+
   let stateData = { meta: {}, seen: {} };
   let linksRaw = '';
-  let linksSha = null;
   let configData = { lang: 'id', dailyHeartbeat: true, paused: false };
-  let configSha = null;
+  let activeTypeFilter = 'all';
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function getTypeInfo(lang) {
+    const k = String(lang || '').toLowerCase();
+    if (k.startsWith('zh')) return TYPE_MAP.zh;
+    return TYPE_MAP[k] || TYPE_MAP.other;
+  }
 
   function toast(msg, isErr = false) {
     const el = document.getElementById('toast');
     el.textContent = msg;
-    el.style.background = isErr ? '#da3633' : '#1f6feb';
+    el.style.background = isErr ? '#dc2626' : '#2563eb';
     el.style.display = 'block';
     clearTimeout(el._t);
     el._t = setTimeout(() => el.style.display = 'none', 3200);
@@ -205,6 +361,13 @@
     });
   }
 
+  function setTypeFilter(type, el) {
+    activeTypeFilter = type;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderList();
+  }
+
   async function ghApi(endpoint, opts = {}) {
     const { owner, repo, token } = getAuth();
     if (!token) throw new Error('Token GitHub belum diisi');
@@ -224,6 +387,59 @@
     return data;
   }
 
+  function parseMdItem(m) {
+    const a = m.attributes || {};
+    const rel = m.relationships || [];
+    const title = a.title?.en || (a.altTitles || []).find(t => t.en)?.en || Object.values(a.title || {})[0] || m.id;
+    const cov = rel.find(r => r.type === 'cover_art')?.attributes?.fileName;
+    return {
+      title,
+      cover: cov ? `https://uploads.mangadex.org/covers/${m.id}/${cov}.256.jpg` : null,
+      origLang: a.originalLanguage || 'other',
+      status: a.status || null
+    };
+  }
+
+  async function hydrateMissingMeta(ids) {
+    stateData.meta = stateData.meta || {};
+    const missing = ids.filter(id => !stateData.meta[id]?.title || !stateData.meta[id]?.cover);
+    if (!missing.length) return;
+
+    for (let i = 0; i < missing.length; i += 50) {
+      const chunk = missing.slice(i, i + 50);
+      try {
+        const qs = new URLSearchParams();
+        chunk.forEach(id => qs.append('ids[]', id));
+        qs.append('includes[]', 'cover_art');
+        qs.append('limit', '100');
+        ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
+        const res = await fetch(`https://api.mangadex.org/manga?${qs}`);
+        if (res.ok) {
+          const json = await res.json();
+          for (const m of json.data || []) {
+            stateData.meta[m.id] = { ...(stateData.meta[m.id] || {}), ...parseMdItem(m) };
+          }
+        }
+      } catch {}
+    }
+    renderList();
+  }
+
+  function updateHeaderStatus() {
+    const pill = document.getElementById('botStatePill');
+    if (configData.paused) {
+      pill.textContent = '⏸ Paused';
+      pill.classList.add('paused');
+    } else {
+      pill.textContent = '● Aktif';
+      pill.classList.remove('paused');
+    }
+    const lastCek = stateData.lastCheckedAt
+      ? new Date(stateData.lastCheckedAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB'
+      : 'Belum pernah';
+    document.getElementById('statusBar').textContent = `Cek: ${lastCek} • ${(configData.lang || 'id').toUpperCase()}`;
+  }
+
   async function loadAll() {
     const { owner, repo, token } = getAuth();
     document.getElementById('cfgOwner').value = owner;
@@ -232,7 +448,7 @@
 
     if (!token) {
       document.getElementById('authCard').classList.remove('hidden');
-      document.getElementById('statusBar').textContent = 'Masukkan GitHub Token untuk mulai.';
+      document.getElementById('statusBar').textContent = 'Masukkan token dulu';
       return;
     }
 
@@ -244,31 +460,15 @@
         ghApi('/actions/runs?per_page=1')
       ]);
 
-      if (linksRes) {
-        linksSha = linksRes.sha;
-        linksRaw = fromBase64(linksRes.content);
-      } else {
-        linksSha = null;
-        linksRaw = '# Daftar link MangaDex\n';
-      }
-
-      if (stateRes) {
-        stateData = JSON.parse(fromBase64(stateRes.content));
-      }
-
-      if (cfgRes) {
-        configSha = cfgRes.sha;
-        configData = { ...configData, ...JSON.parse(fromBase64(cfgRes.content)) };
-      }
+      linksRaw = linksRes ? fromBase64(linksRes.content) : '# Daftar link MangaDex\n';
+      if (stateRes) stateData = JSON.parse(fromBase64(stateRes.content));
+      if (cfgRes) configData = { ...configData, ...JSON.parse(fromBase64(cfgRes.content)) };
 
       document.getElementById('setLang').value = configData.lang || 'id';
       document.getElementById('setHeartbeat').checked = configData.dailyHeartbeat !== false;
       document.getElementById('setPaused').checked = Boolean(configData.paused);
 
-      const lastCek = stateData.lastCheckedAt
-        ? new Date(stateData.lastCheckedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'
-        : 'Belum pernah';
-      document.getElementById('statusBar').textContent = `Cek terakhir: ${lastCek} • Bahasa: ${(configData.lang || 'id').toUpperCase()}`;
+      updateHeaderStatus();
 
       if (runsRes?.workflow_runs?.[0]) {
         const r = runsRes.workflow_runs[0];
@@ -277,9 +477,10 @@
       }
 
       renderList();
+      hydrateMissingMeta(parseTrackedIds().map(x => x.id));
     } catch (e) {
       toast(e.message, true);
-      document.getElementById('statusBar').textContent = 'Gagal terhubung: ' + e.message;
+      document.getElementById('statusBar').textContent = 'Error koneksi';
     }
   }
 
@@ -298,31 +499,52 @@
     const list = parseTrackedIds();
     document.getElementById('countBadge').textContent = list.length;
     const q = document.getElementById('filterInput').value.toLowerCase().trim();
+
     const filtered = list.filter(x => {
-      const title = (stateData.meta?.[x.id]?.title || x.id).toLowerCase();
-      return title.includes(q) || x.id.includes(q);
+      const m = stateData.meta?.[x.id] || {};
+      const title = (m.title || x.id).toLowerCase();
+      const matchText = title.includes(q) || x.id.includes(q);
+      if (!matchText) return false;
+      if (activeTypeFilter === 'all') return true;
+      const lang = String(m.origLang || '').toLowerCase();
+      if (activeTypeFilter === 'zh') return lang.startsWith('zh');
+      return lang === activeTypeFilter;
     });
 
     const container = document.getElementById('mangaList');
     if (!filtered.length) {
-      container.innerHTML = `<div class="sub" style="text-align:center;padding:16px 0">Tidak ada komik ditemukan.</div>`;
+      container.innerHTML = `<div class="sub" style="text-align:center;padding:24px 0">Tidak ada komik di kategori ini.</div>`;
       return;
     }
 
     container.innerHTML = filtered.map(item => {
       const m = stateData.meta?.[item.id] || {};
       const title = m.title || item.id;
-      const cover = m.cover || 'https://mangadex.org/favicon.ico';
-      const seenLen = Array.isArray(stateData.seen?.[item.id]) ? `${stateData.seen[item.id].length} ch` : 'baru';
-      const type = m.origLang ? m.origLang.toUpperCase() : 'MD';
+      const coverUrl = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : FALLBACK_COVER;
+      const type = getTypeInfo(m.origLang);
+      const st = STATUS_MAP[m.status];
+      const seenArr = stateData.seen?.[item.id];
+      const seenText = Array.isArray(seenArr) ? `📑 ${seenArr.length} chapter tersimpan` : '⏳ Menunggu cek pertama';
+
       return `
-        <div class="manga-item">
-          <img class="cover" src="${cover}" loading="lazy" />
-          <div class="info">
-            <div class="title"><a href="https://mangadex.org/title/${item.id}" target="_blank">${title}</a></div>
-            <div class="meta"><span class="badge">${type}</span> ${seenLen} • ${item.id.slice(0, 8)}...</div>
+        <div class="manga-card">
+          <div class="cover-wrap">
+            <img src="${esc(coverUrl)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'" />
           </div>
-          <button class="red" onclick="removeManga('${item.id}')">Hapus</button>
+          <div class="info">
+            <div class="title"><a href="https://mangadex.org/title/${item.id}" target="_blank">${esc(title)}</a></div>
+            <div class="badges">
+              <span class="badge ${type.cls}">${type.flag} ${type.label}</span>
+              ${st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''}
+            </div>
+            <div class="ch-info">${seenText}</div>
+          </div>
+          <div class="actions">
+            <a href="https://mangadex.org/title/${item.id}" target="_blank" style="text-decoration:none">
+              <button type="button" class="icon-btn" title="Buka di MangaDex">↗</button>
+            </a>
+            <button type="button" class="icon-btn danger" title="Hapus" onclick="removeManga('${item.id}')">🗑</button>
+          </div>
         </div>
       `;
     }).join('');
@@ -335,12 +557,11 @@
       content: toBase64(newContent),
       ...(latest?.sha ? { sha: latest.sha } : {})
     };
-    const res = await ghApi('/contents/mangadex_links.txt', {
+    await ghApi('/contents/mangadex_links.txt', {
       method: 'PUT',
       body: JSON.stringify(body)
     });
     linksRaw = newContent;
-    linksSha = res.content.sha;
     renderList();
   }
 
@@ -354,17 +575,13 @@
       const res = await fetch(`https://api.mangadex.org/manga/${id}?includes[]=cover_art`);
       if (res.ok) {
         const json = await res.json();
-        const attr = json.data?.attributes;
-        const title = attr?.title?.en || Object.values(attr?.title || {})[0] || '';
-        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-        if (slug) cleanUrl += '/' + slug;
-        const cov = (json.data?.relationships || []).find(r => r.type === 'cover_art')?.attributes?.fileName;
-        stateData.meta = stateData.meta || {};
-        stateData.meta[id] = {
-          title: title || id,
-          cover: cov ? `https://uploads.mangadex.org/covers/${id}/${cov}.512.jpg` : null,
-          origLang: attr?.originalLanguage || 'other'
-        };
+        if (json.data) {
+          const parsed = parseMdItem(json.data);
+          stateData.meta = stateData.meta || {};
+          stateData.meta[id] = parsed;
+          const slug = parsed.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+          if (slug) cleanUrl += '/' + slug;
+        }
       }
     } catch {}
     return cleanUrl;
@@ -385,7 +602,7 @@
         if (res && res !== 'exists') addedUrls.push(res);
       }
       if (!addedUrls.length) {
-        toast('Tidak ada link baru yang valid / sudah ada di daftar', true);
+        toast('Link tidak valid atau sudah ada di daftar', true);
       } else {
         const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
         const updated = linksRaw + prefix + addedUrls.join('\n') + '\n';
@@ -401,7 +618,8 @@
   }
 
   async function removeManga(id) {
-    if (!confirm('Hapus komik ini dari daftar pantauan?')) return;
+    const title = stateData.meta?.[id]?.title || id;
+    if (!confirm(`Hapus "${title}" dari daftar pantauan?`)) return;
     try {
       const kept = linksRaw.split(/\r?\n/).filter(line => {
         const found = line.trim().match(UUID_RE)?.[0]?.toLowerCase();
@@ -418,38 +636,55 @@
     const q = document.getElementById('searchInput').value.trim();
     if (!q) return;
     const box = document.getElementById('searchResults');
-    box.innerHTML = '<div class="sub">Mencari...</div>';
+    box.innerHTML = '<div class="sub" style="text-align:center;padding:12px">Mencari di MangaDex...</div>';
     try {
-      const url = `https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=6&order[followedCount]=desc&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica`;
-      const res = await fetch(url);
+      const qs = new URLSearchParams();
+      qs.append('title', q);
+      qs.append('limit', '8');
+      qs.append('order[followedCount]', 'desc');
+      qs.append('includes[]', 'cover_art');
+      ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
+
+      const res = await fetch(`https://api.mangadex.org/manga?${qs}`);
       const data = await res.json();
       const tracked = new Set(parseTrackedIds().map(x => x.id));
       if (!data.data?.length) {
-        box.innerHTML = '<div class="sub">Tidak ditemukan.</div>';
+        box.innerHTML = '<div class="sub" style="text-align:center;padding:12px">Tidak ditemukan.</div>';
         return;
       }
+
+      const targetLang = configData.lang || 'id';
       box.innerHTML = data.data.map(m => {
-        const title = m.attributes.title?.en || Object.values(m.attributes.title || {})[0] || m.id;
-        const cov = (m.relationships || []).find(r => r.type === 'cover_art')?.attributes?.fileName;
-        const img = cov ? `https://uploads.mangadex.org/covers/${m.id}/${cov}.256.jpg` : '';
+        const parsed = parseMdItem(m);
+        const type = getTypeInfo(parsed.origLang);
+        const st = STATUS_MAP[parsed.status];
         const langs = m.attributes.availableTranslatedLanguages || [];
-        const hasId = langs.includes('id') ? '✅ ID' : '⚠️ No ID';
+        const hasLang = langs.includes(targetLang);
         const isAdded = tracked.has(m.id);
+
         return `
-          <div class="manga-item">
-            <img class="cover" src="${img}" />
-            <div class="info">
-              <div class="title">${title}</div>
-              <div class="meta">${hasId} • ${(m.attributes.originalLanguage || '').toUpperCase()}</div>
+          <div class="manga-card" style="background:#090d16">
+            <div class="cover-wrap">
+              <img src="${esc(parsed.cover || FALLBACK_COVER)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}'" />
             </div>
-            <button class="${isAdded ? 'ghost' : 'green'}" ${isAdded ? 'disabled' : ''} onclick="quickAdd('${m.id}', this)">
-              ${isAdded ? 'Ada' : '+ Tambah'}
+            <div class="info">
+              <div class="title">${esc(parsed.title)}</div>
+              <div class="badges">
+                <span class="badge ${type.cls}">${type.flag} ${type.label}</span>
+                ${st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''}
+                <span class="badge" style="background:${hasLang ? 'rgba(16,185,129,0.14);color:#34d399' : 'rgba(239,68,68,0.14);color:#f87171'}">
+                  ${hasLang ? `✅ Ada ${targetLang.toUpperCase()}` : `⚠️ No ${targetLang.toUpperCase()}`}
+                </span>
+              </div>
+            </div>
+            <button class="${isAdded ? 'ghost' : 'green'}" style="padding:8px 11px;font-size:0.78rem" ${isAdded ? 'disabled' : ''} onclick="quickAdd('${m.id}', this)">
+              ${isAdded ? 'Ada' : '+ Add'}
             </button>
           </div>
         `;
       }).join('');
     } catch (e) {
-      box.innerHTML = `<div class="sub" style="color:var(--red)">Gagal mencari: ${e.message}</div>`;
+      box.innerHTML = `<div class="sub" style="color:var(--red)">Gagal mencari: ${esc(e.message)}</div>`;
     }
   }
 
@@ -460,11 +695,12 @@
       if (url && url !== 'exists') {
         const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
         await saveLinksFile(linksRaw + prefix + url + '\n', `web: add ${id.slice(0, 8)}`);
+        btn.className = 'ghost';
         btn.textContent = 'Ada';
         toast('✔ Komik ditambahkan!');
       }
     } catch (e) {
-      btn.disabled = false; btn.textContent = '+ Tambah';
+      btn.disabled = false; btn.textContent = '+ Add';
       toast(e.message, true);
     }
   }
@@ -479,7 +715,7 @@
         dailyHeartbeat: document.getElementById('setHeartbeat').checked,
         paused: document.getElementById('setPaused').checked
       };
-      const res = await ghApi('/contents/watcher_config.json', {
+      await ghApi('/contents/watcher_config.json', {
         method: 'PUT',
         body: JSON.stringify({
           message: 'web: update watcher_config.json',
@@ -487,8 +723,8 @@
           ...(latest?.sha ? { sha: latest.sha } : {})
         })
       });
-      configSha = res.content.sha;
       configData = newCfg;
+      updateHeaderStatus();
       toast('✔ Pengaturan disimpan!');
     } catch (e) {
       toast(e.message, true);
@@ -505,7 +741,7 @@
         method: 'POST',
         body: JSON.stringify({ ref: 'main' })
       });
-      toast('✔ Watcher dijalankan! Cek Discord/Actions sebentar lagi.');
+      toast('✔ Watcher dijalankan! Cek Discord sebentar lagi.');
     } catch (e) {
       toast(e.message, true);
     } finally {
