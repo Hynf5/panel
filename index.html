@@ -31,6 +31,9 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
+      /* PERF: tanpa backdrop-filter, jadi dibuat sedikit lebih pekat agar tampilan tetap mirip glass */
+      --glass-bg: rgba(7, 11, 20, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -42,15 +45,24 @@
     body {
       margin: 0;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.12), transparent 38%),
-        radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.10), transparent 35%);
-      background-attachment: fixed;
       color: var(--text);
       padding-bottom: 90px;
       max-width: 680px;
       margin-inline: auto;
       min-height: 100vh;
+    }
+
+    /* Background glow asli (sama seperti sebelumnya), tapi dipasang di layer fixed sendiri
+       supaya tampilannya tetap sama namun scroll tetap ringan */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.10), transparent 35%);
     }
 
     .icon, .icon-sm, .icon-xs, .icon-lg {
@@ -96,9 +108,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 11, 20, 0.86);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      /* PERF: blur pada elemen sticky membuat scroll berat, diganti background pekat */
+      background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -139,34 +150,139 @@
     }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    /* STATUS BADGE: Aktif / Dijeda / Nonaktif / Terputus / Menghubungkan */
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
+      gap: 8px;
+      padding: 6px 12px 6px 10px;
       border-radius: 99px;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       background: var(--emerald-soft);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
     .status-dot {
-      width: 7px;
-      height: 7px;
+      position: relative;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 8px #10b981;
+      flex-shrink: 0;
+    }
+    .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid #10b981;
+      opacity: 0;
+      animation: dotPing 1.8s ease-out infinite;
+    }
+    @keyframes dotPing {
+      0% { transform: scale(0.5); opacity: 0.8; }
+      100% { transform: scale(1.5); opacity: 0; }
     }
     .status-badge.paused {
       background: var(--amber-soft);
       color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.25);
+      border-color: rgba(245, 158, 11, 0.32);
     }
-    .status-badge.paused .status-dot {
-      background: #f59e0b;
-      box-shadow: 0 0 8px #f59e0b;
+    .status-badge.paused .status-dot { background: #f59e0b; }
+    .status-badge.offline {
+      background: rgba(100, 116, 139, 0.14);
+      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.28);
     }
+    .status-badge.offline .status-dot { background: #64748b; }
+    .status-badge.error {
+      background: var(--rose-soft);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .status-badge.error .status-dot { background: #f43f5e; }
+    .status-badge.checking {
+      background: var(--primary-soft);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .status-badge.checking .status-dot { background: #3b82f6; }
+    .status-badge.checking .status-dot::after { border-color: #3b82f6; }
+    .status-badge.paused .status-dot::after,
+    .status-badge.offline .status-dot::after,
+    .status-badge.error .status-dot::after { display: none; }
+
+    /* KARTU KONEKSI GITHUB API */
+    .auth-card {
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.09) 0%, var(--surface) 42%);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .auth-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--primary-glow);
+      flex-shrink: 0;
+    }
+    .auth-head-text { flex: 1; min-width: 0; }
+    .auth-title { font-size: 0.95rem; font-weight: 700; }
+    .auth-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .auth-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(100, 116, 139, 0.14);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .auth-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; }
+    .auth-state.ok { background: var(--emerald-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.32); }
+    .auth-state.err { background: var(--rose-soft); color: #fb7185; border-color: rgba(244, 63, 94, 0.35); }
+    .auth-state.wait { background: var(--primary-soft); color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .auth-field { margin-bottom: 10px; }
+    .auth-grid .auth-field { margin-bottom: 0; }
+    .auth-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+    .auth-input { position: relative; display: flex; align-items: center; }
+    .auth-input > .icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+    .auth-input input { padding-left: 36px; }
+    .auth-input.has-actions input { padding-right: 92px; }
+    .auth-hint {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin-bottom: 12px;
+    }
+    .auth-hint > .icon { color: var(--primary); margin-top: 2px; }
+    .auth-hint a { color: #60a5fa; text-decoration: none; font-weight: 600; }
 
     .wrap { padding: 14px 16px; }
 
@@ -320,6 +436,21 @@
       background: var(--rose-soft);
       color: #fb7185;
       border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    /* TOMBOL KUNCI TOKEN - EMAS BERCAHAYA */
+    button.icon-btn.key-btn {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    button.icon-btn.key-btn .icon {
+      filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.95));
+    }
+    button.icon-btn.key-btn:hover, button.icon-btn.key-btn:active {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
     }
 
     /* NAV TABS */
@@ -560,10 +691,27 @@
     .type-zh { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
     .type-other { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    .st-ongoing { background: var(--emerald-soft); color: #34d399; }
-    .st-completed { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; }
-    .st-hiatus { background: var(--amber-soft); color: #fbbf24; }
-    .st-cancelled { background: var(--rose-soft); color: #fb7185; }
+    /* WARNA STATUS KOMIK LEBIH TERANG & CERAH */
+    .st-ongoing {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.42);
+    }
+    .st-completed {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.42);
+    }
+    .st-hiatus {
+      background: rgba(250, 204, 21, 0.22);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.42);
+    }
+    .st-cancelled {
+      background: rgba(251, 113, 133, 0.24);
+      color: #fda4af;
+      border: 1px solid rgba(253, 164, 175, 0.45);
+    }
 
     .ch-badge {
       display: inline-flex;
@@ -578,9 +726,9 @@
       border: 1px solid rgba(59, 130, 246, 0.28);
     }
     .ch-badge.fresh {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.18);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.36);
     }
     .ch-badge.none {
       background: rgba(148, 163, 184, 0.1);
@@ -603,11 +751,8 @@
       transition: border-color 0.15s;
     }
     .manga-card:hover { border-color: var(--border-strong); }
-    .manga-card.is-recent {
-      border-color: rgba(16, 185, 129, 0.35);
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.06) 0%, var(--surface) 45%);
-    }
 
+   
     .cover-wrap {
       width: 68px;
       height: 97px;
@@ -625,7 +770,6 @@
       top: 4px;
       left: 4px;
       background: rgba(7, 11, 20, 0.84);
-      backdrop-filter: blur(4px);
       color: #e2e8f0;
       font-size: 0.62rem;
       font-weight: 700;
@@ -661,7 +805,7 @@
       align-items: center;
       gap: 4px;
     }
-    .meta-chip.fresh { color: #34d399; font-weight: 600; }
+    .meta-chip.fresh { color: #4ade80; font-weight: 600; }
     .uploader-chip {
       display: inline-flex;
       align-items: center;
@@ -681,27 +825,31 @@
     .manga-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
+      gap: 12px;
     }
     @media (min-width: 500px) {
       .manga-grid { grid-template-columns: repeat(3, 1fr); }
     }
     .grid-card {
-      background: var(--surface);
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(17, 24, 39, 0.85) 100%);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      /* PERF: shadow besar pada banyak kartu sangat mahal saat scroll, dikecilkan */
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       transition: transform 0.14s, border-color 0.15s;
+      /* PERF: kartu di luar layar tidak dirender sampai mendekati viewport */
+      content-visibility: auto;
+      contain-intrinsic-size: auto 330px;
     }
     .grid-card:hover { border-color: var(--border-strong); }
-    .grid-card.is-recent { border-color: rgba(16, 185, 129, 0.42); }
-
+   
     .grid-poster {
       position: relative;
       width: 100%;
-      aspect-ratio: 2 / 2.85;
+      aspect-ratio: 2 / 3;
       background: var(--surface-2);
       overflow: hidden;
     }
@@ -721,132 +869,245 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 36%;
+      height: 58%;
       background: linear-gradient(
         to top,
-        rgba(7, 11, 20, 0.85) 0%,
-        rgba(7, 11, 20, 0.3) 55%,
+        rgba(7, 11, 20, 0.96) 0%,
+        rgba(7, 11, 20, 0.62) 45%,
         transparent 100%
       );
       pointer-events: none;
+      z-index: 1;
     }
     .grid-top-bar {
       position: absolute;
-      top: 7px;
-      left: 7px;
-      right: 7px;
-      z-index: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 5px;
-    }
-    .grid-type-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 7px;
-      border-radius: 7px;
-      font-size: 0.64rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      background: rgba(7, 11, 20, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .grid-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .grid-mini-btn {
-      width: 27px;
-      height: 27px;
-      padding: 0;
-      border-radius: 7px;
-      flex-shrink: 0;
-      background: rgba(7, 11, 20, 0.82);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-    }
-    .grid-mini-btn:hover, .grid-mini-btn:active {
-      background: rgba(59, 130, 246, 0.88);
-      color: #fff;
-      border-color: transparent;
-    }
-    .grid-mini-btn.del:hover, .grid-mini-btn.del:active {
-      background: rgba(244, 63, 94, 0.9);
-      color: #fff;
-      border-color: transparent;
-    }
-    .grid-bottom-overlay {
-      position: absolute;
-      bottom: 7px;
+      top: 8px;
       left: 8px;
       right: 8px;
       z-index: 3;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+    }
+
+    /* EFEK BLING / GARIS CAHAYA MIRING PADA COVER (LIST & GRID) */
+    .cover-wrap::after,
+    .grid-poster::after {
+      content: "";
+      position: absolute;
+      top: -10%;
+      left: -110%;
+      width: 65%;
+      height: 120%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.1) 28%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0.1) 72%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-24deg);
       pointer-events: none;
+      z-index: 2;
+    }
+
+
+    @media (hover: hover) {
+      .manga-card:hover .cover-wrap::after,
+      .grid-card:hover .grid-poster::after {
+        animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+    }
+
+    .cover-wrap.bling::after,
+    .grid-poster.bling::after {
+      animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes coverBling {
+      0% { left: -110%; }
+      100% { left: 145%; }
+    }
+
+    /* ANIMASI ZOOM HALUS PADA COVER (LANGSUNG KEMBALI) */
+    /* PERF: will-change: transform dihapus (membuat ratusan layer GPU permanen); animasi tetap jalan */
+
+    @media (hover: hover) {
+      .manga-card:hover .cover-wrap img,
+      .grid-card:hover .grid-cover-img {
+        animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+    }
+
+    .cover-wrap.bling img,
+    .grid-poster.bling .grid-cover-img {
+      animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes coverZoomPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    /* Elemen glass: transparan sedikit gelap (PERF: backdrop-filter dihapus) */
+    .grid-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 99px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: var(--glass-bg);
+      color: #f8fafc;
+      border: 1px solid var(--glass-border);
+    }
+    .grid-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .grid-mini-btn {
+      width: 27px;
+      height: 27px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: #e2e8f0;
+    }
+    .grid-mini-btn:hover, .grid-mini-btn:active {
+      background: rgba(59, 130, 246, 0.55);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .grid-mini-btn.del:hover, .grid-mini-btn.del:active {
+      background: rgba(244, 63, 94, 0.6);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .grid-bottom-overlay {
+      position: absolute;
+      bottom: 9px;
+      left: 9px;
+      right: 9px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .grid-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .grid-rank {
       font-size: 0.66rem;
       font-weight: 800;
       color: #f1f5f9;
-      background: rgba(7, 11, 20, 0.78);
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--glass-bg);
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
     }
+    .grid-status-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 11, 20, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .grid-status-dot i {
+      display: block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .grid-title {
+      font-weight: 700;
+      font-size: 0.84rem;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+    }
+    .grid-title a { color: #fff; text-decoration: none; pointer-events: auto; }
+    .grid-title a:hover { color: #93c5fd; }
+
+    /* GRID FOOTER: BARIS 1 (CHAPTER + WAKTU), BARIS 2 (GROUP SCANLATOR) */
     .grid-body {
       padding: 9px 10px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       flex: 1;
-      gap: 6px;
     }
-    .grid-title {
-      font-weight: 700;
-      font-size: 0.82rem;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .grid-title a { color: var(--text); text-decoration: none; }
-    .grid-title a:hover { color: #60a5fa; }
     .grid-footer {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
     .grid-ch-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
+      min-width: 0;
+    }
+    .grid-ch-row .ch-badge {
+      flex-shrink: 0;
+      max-width: 62%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .grid-time {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .grid-time.fresh { color: #34d399; font-weight: 600; }
+    .grid-time.fresh { color: #4ade80; font-weight: 600; }
+
+    .grid-group {
+      font-size: 0.69rem;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .grid-group svg { color: #60a5fa; }
+    .grid-group span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .grid-group.empty {
+      color: var(--muted);
+      opacity: 0.65;
+    }
+    .grid-group.empty svg { color: var(--muted); }
 
     /* CUSTOM TOGGLE SWITCH */
     .switch-row {
@@ -1023,11 +1284,11 @@
       </div>
     </div>
     <div class="top-actions">
-      <div class="status-badge" id="botStatePill">
+      <div class="status-badge offline" id="botStatePill">
         <span class="status-dot"></span>
-        <span id="botStateText">Aktif</span>
+        <span id="botStateText">Nonaktif</span>
       </div>
-      <button type="button" class="icon-btn" style="width:34px;height:34px" title="Konfigurasi GitHub Token" onclick="toggleAuth()">
+      <button type="button" class="icon-btn key-btn" style="width:34px;height:34px" title="Konfigurasi GitHub Token" onclick="toggleAuth()">
         <svg class="icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
       </button>
     </div>
@@ -1035,35 +1296,67 @@
 
   <main class="wrap">
     <!-- AUTH CARD -->
-    <section class="card hidden" id="authCard">
-      <div class="card-header">
-        <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Koneksi GitHub API</span>
+    <section class="card auth-card hidden" id="authCard">
+      <div class="auth-head">
+        <div class="auth-icon">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/></svg>
         </div>
-      </div>
-      <div class="row field-gap">
-        <input id="cfgOwner" placeholder="Username GitHub" value="Hynf5" />
-        <input id="cfgRepo" placeholder="Nama Repo Bot" value="md-watcher" />
+        <div class="auth-head-text">
+          <div class="auth-title">Koneksi GitHub API</div>
+          <div class="auth-sub">Hubungkan dashboard ke repo bot kamu</div>
+        </div>
+        <span class="auth-state" id="authStateChip"><i></i><span id="authStateText">Belum terhubung</span></span>
       </div>
 
-      <div class="token-input-wrap">
-        <input id="cfgToken" type="password" placeholder="Tempel github_pat_..." />
-        <div class="token-actions">
-          <button type="button" class="input-mini-btn icon-only" id="btnToggleToken" title="Lihat/Sembunyikan Token" onclick="toggleTokenVisibility()">
-            <svg class="icon icon-sm" id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-          <button type="button" class="input-mini-btn" title="Tempel dari Clipboard" onclick="pasteToken()">
-            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-            <span>Paste</span>
-          </button>
+      <div class="auth-grid">
+        <div class="auth-field">
+          <label for="cfgOwner">Username GitHub</label>
+          <div class="auth-input">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input id="cfgOwner" placeholder="Username" value="Hynf5" autocomplete="off" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="cfgRepo">Nama Repo Bot</label>
+          <div class="auth-input">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <input id="cfgRepo" placeholder="Nama repo" value="md-watcher" autocomplete="off" />
+          </div>
         </div>
       </div>
 
-      <button type="button" class="btn-emerald" style="width:100%" onclick="saveAuth()">
-        <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>Simpan & Hubungkan</span>
-      </button>
+      <div class="auth-field">
+        <label for="cfgToken">Personal Access Token</label>
+        <div class="auth-input has-actions">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+          <div class="token-actions">
+            <button type="button" class="input-mini-btn icon-only" id="btnToggleToken" title="Lihat/Sembunyikan Token" onclick="toggleTokenVisibility()">
+              <svg class="icon icon-sm" id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="input-mini-btn" title="Tempel dari Clipboard" onclick="pasteToken()">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <span>Paste</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-hint">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>Token disimpan hanya di perangkat ini. Beri izin <b>Contents</b> dan <b>Actions</b> (Read &amp; Write) pada repo bot. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Buat token</a></div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-emerald" style="flex:2" onclick="saveAuth()">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Simpan &amp; Hubungkan</span>
+        </button>
+        <button type="button" class="btn-rose" style="flex:1" onclick="askDisconnectAuth()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span>Putuskan</span>
+        </button>
+      </div>
     </section>
 
     <!-- STATS SUMMARY -->
@@ -1228,6 +1521,16 @@
         </label>
         <div class="custom-select in-card field-gap" id="ddLang"></div>
 
+        <label style="font-size:0.78rem;font-weight:600;color:var(--text-soft);display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <svg class="icon icon-sm" style="color:var(--primary)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Jadwal Eksekusi Bot</span>
+        </label>
+        <div class="custom-select in-card field-gap" id="ddInterval"></div>
+        <div class="auth-hint" style="margin-bottom:6px">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>Cron-job.org tetap memicu bot tiap 10 menit. Interval ini disimpan di <b>watcher_config.json</b> dan dipakai bot untuk melewati pengecekan jika belum waktunya. Tidak bisa lebih cepat dari jadwal cron-job.org.</div>
+        </div>
+
         <div class="switch-row">
           <div class="switch-left">
             <div class="switch-icon">
@@ -1299,6 +1602,39 @@
     </div>
   </div>
 
+  <!-- DISCONNECT CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="disconnectModal" onclick="if(event.target===this)closeDisconnectModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-danger-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem">Putuskan Koneksi GitHub?</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Token GitHub akan dihapus dari perangkat ini.</div>
+        </div>
+      </div>
+
+      <div class="modal-preview">
+        <div style="width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border-strong);display:grid;place-items:center;color:var(--primary);flex-shrink:0">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div id="discModalRepo" style="font-weight:700;font-size:0.85rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">Kamu perlu memasukkan ulang token untuk menghubungkan kembali.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-ghost" onclick="closeDisconnectModal()">Batal</button>
+        <button type="button" class="btn-rose" onclick="executeDisconnectAuth()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span>Ya, Putuskan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -1315,11 +1651,12 @@
     other: { label: 'Komik', cls: 'type-other', flag: null }
   };
 
+  /* WARNA DOT STATUS LEBIH TERANG */
   const STATUS_MAP = {
-    ongoing: { label: 'Ongoing', cls: 'st-ongoing' },
-    completed: { label: 'Tamat', cls: 'st-completed' },
-    hiatus: { label: 'Hiatus', cls: 'st-hiatus' },
-    cancelled: { label: 'Dibatalkan', cls: 'st-cancelled' }
+    ongoing: { label: 'Ongoing', cls: 'st-ongoing', dot: '#22ff88' },
+    completed: { label: 'Tamat', cls: 'st-completed', dot: '#38bdf8' },
+    hiatus: { label: 'Hiatus', cls: 'st-hiatus', dot: '#fde047' },
+    cancelled: { label: 'Dibatalkan', cls: 'st-cancelled', dot: '#ff5c7c' }
   };
 
   const ICONS = {
@@ -1331,18 +1668,19 @@
     sortDesc: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 5h4"/><path d="M11 9h7"/><path d="M11 13h10"/><path d="M3 7l3-3 3 3"/><path d="M6 6v14"/></svg>',
     book: '<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
     layers: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-    dotGreen: '<span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block"></span>',
-    dotIndigo: '<span style="width:8px;height:8px;border-radius:50%;background:#818cf8;display:inline-block"></span>',
-    dotAmber: '<span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block"></span>',
-    dotRose: '<span style="width:8px;height:8px;border-radius:50%;background:#f43f5e;display:inline-block"></span>',
-    checkCircle: '<svg class="icon icon-sm" style="color:#34d399" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+    dotGreen: '<span style="width:8px;height:8px;border-radius:50%;background:#22ff88;box-shadow:0 0 6px #22ff88;display:inline-block"></span>',
+    dotIndigo: '<span style="width:8px;height:8px;border-radius:50%;background:#38bdf8;box-shadow:0 0 6px #38bdf8;display:inline-block"></span>',
+    dotAmber: '<span style="width:8px;height:8px;border-radius:50%;background:#fde047;box-shadow:0 0 6px #fde047;display:inline-block"></span>',
+    dotRose: '<span style="width:8px;height:8px;border-radius:50%;background:#ff5c7c;box-shadow:0 0 6px #ff5c7c;display:inline-block"></span>',
+    checkCircle: '<svg class="icon icon-sm" style="color:#4ade80" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
   };
 
   let stateData = { meta: {}, seen: {} };
   let liveFeedMap = {};
   let isSyncingFeed = false;
   let linksRaw = '';
-  let configData = { lang: 'id', dailyHeartbeat: true, paused: false };
+  let configData = { lang: 'id', dailyHeartbeat: true, paused: false, intervalMinutes: 10 };
+  let connState = 'offline'; // offline | checking | connected | disabled | error
   let activeTypeFilter = 'all';
   let currentSort = 'latest';
   let currentStatus = 'all';
@@ -1463,8 +1801,8 @@
       toast('Link MangaDex disalin!', 'ok');
       if (btn) {
         const origHtml = btn.innerHTML;
-        btn.style.color = '#34d399';
-        btn.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+        btn.style.color = '#4ade80';
+        btn.style.borderColor = 'rgba(74, 222, 128, 0.45)';
         btn.innerHTML = '<svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
         setTimeout(() => {
           btn.style.color = '';
@@ -1591,6 +1929,16 @@
       { value: 'ja', label: 'Japanese (JA)', icon: '<img class="flag-img" src="https://flagcdn.com/jp.svg" alt="JA" />' },
       { value: 'ko', label: 'Korean (KO)', icon: '<img class="flag-img" src="https://flagcdn.com/kr.svg" alt="KO" />' }
     ], configData.lang || 'id', null);
+
+    buildCustomSelect('ddInterval', [
+      { value: '10', label: 'Setiap 10 menit (default)', short: 'Setiap 10 menit', icon: ICONS.clock },
+      { value: '15', label: 'Setiap 15 menit', short: 'Setiap 15 menit', icon: ICONS.clock },
+      { value: '30', label: 'Setiap 30 menit', short: 'Setiap 30 menit', icon: ICONS.clock },
+      { value: '60', label: 'Setiap 1 jam', short: 'Setiap 1 jam', icon: ICONS.clock },
+      { value: '180', label: 'Setiap 3 jam', short: 'Setiap 3 jam', icon: ICONS.clock },
+      { value: '360', label: 'Setiap 6 jam', short: 'Setiap 6 jam', icon: ICONS.clock },
+      { value: '1440', label: 'Sekali sehari', short: 'Sekali sehari', icon: ICONS.clock }
+    ], String(configData.intervalMinutes || 10), null);
   }
 
   /* ---------- TOKEN HELPERS ---------- */
@@ -1824,16 +2172,72 @@
     renderList();
   }
 
-  function updateHeaderStatus() {
+  function refreshBotBadge() {
     const pill = document.getElementById('botStatePill');
     const txt = document.getElementById('botStateText');
-    if (configData.paused) {
-      pill.classList.add('paused');
-      txt.textContent = 'Dijeda';
-    } else {
-      pill.classList.remove('paused');
-      txt.textContent = 'Aktif';
+    const chip = document.getElementById('authStateChip');
+    const chipTxt = document.getElementById('authStateText');
+    const hasToken = !!getAuth().token;
+
+    let cls = 'offline', label = 'Nonaktif', chipCls = '', chipLabel = 'Belum terhubung';
+    if (hasToken) {
+      if (connState === 'checking') {
+        cls = 'checking'; label = 'Menghubungkan'; chipCls = ' wait'; chipLabel = 'Menghubungkan...';
+      } else if (connState === 'error') {
+        cls = 'error'; label = 'Terputus'; chipCls = ' err'; chipLabel = 'Gagal terhubung';
+      } else if (connState === 'disabled') {
+        cls = 'offline'; label = 'Nonaktif'; chipCls = ' err'; chipLabel = 'Workflow nonaktif';
+      } else if (connState === 'connected') {
+        chipCls = ' ok'; chipLabel = 'Terhubung';
+        if (configData.paused) { cls = 'paused'; label = 'Dijeda'; }
+        else { cls = ''; label = 'Aktif'; }
+      }
     }
+    pill.className = 'status-badge' + (cls ? ' ' + cls : '');
+    txt.textContent = label;
+    if (chip) chip.className = 'auth-state' + chipCls;
+    if (chipTxt) chipTxt.textContent = chipLabel;
+  }
+
+  function askDisconnectAuth() {
+    const { owner, repo, token } = getAuth();
+    const inputToken = document.getElementById('cfgToken').value.trim();
+    if (!token && !inputToken) {
+      toast('Belum ada token yang tersimpan', 'err');
+      return;
+    }
+    const curOwner = document.getElementById('cfgOwner').value.trim() || owner;
+    const curRepo = document.getElementById('cfgRepo').value.trim() || repo;
+    document.getElementById('discModalRepo').textContent = `${curOwner}/${curRepo}`;
+    document.getElementById('disconnectModal').classList.add('open');
+  }
+
+  function closeDisconnectModal() {
+    document.getElementById('disconnectModal').classList.remove('open');
+  }
+
+  function executeDisconnectAuth() {
+    closeDisconnectModal();
+    disconnectAuth();
+  }
+
+  function disconnectAuth() {
+    localStorage.removeItem('gh_token');
+    document.getElementById('cfgToken').value = '';
+    connState = 'offline';
+    liveFeedMap = {};
+    stateData = { meta: {}, seen: {} };
+    linksRaw = '';
+    refreshBotBadge();
+    document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
+    document.getElementById('lastRunInfo').textContent = '';
+    updateStats();
+    renderList();
+    toast('Token dihapus dari perangkat', 'ok');
+  }
+
+  function updateHeaderStatus() {
+    refreshBotBadge();
     const lastCek = stateData.lastCheckedAt
       ? new Date(stateData.lastCheckedAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB'
       : 'Belum pernah';
@@ -1865,6 +2269,8 @@
     if (!token) {
       document.getElementById('authCard').classList.remove('hidden');
       document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
+      connState = 'offline';
+      refreshBotBadge();
       return;
     }
 
@@ -1872,11 +2278,14 @@
     if (rIcon) rIcon.classList.add('spin');
 
     try {
-      const [linksRes, stateRes, cfgRes, runsRes] = await Promise.all([
+      connState = 'checking';
+      refreshBotBadge();
+      const [linksRes, stateRes, cfgRes, runsRes, wfRes] = await Promise.all([
         ghApi('/contents/mangadex_links.txt'),
         ghApi('/contents/watcher_state.json'),
         ghApi('/contents/watcher_config.json'),
-        ghApi('/actions/runs?per_page=1')
+        ghApi('/actions/runs?per_page=1'),
+        ghApi('/actions/workflows/watcher.yml').catch(() => null)
       ]);
 
       linksRaw = linksRes ? fromBase64(linksRes.content) : '# Daftar link MangaDex\n';
@@ -1884,6 +2293,8 @@
       if (cfgRes) configData = { ...configData, ...JSON.parse(fromBase64(cfgRes.content)) };
 
       document.getElementById('ddLang').setValue(configData.lang || 'id');
+      document.getElementById('ddInterval').setValue(String(configData.intervalMinutes || 10));
+      connState = (wfRes && wfRes.state && wfRes.state !== 'active') ? 'disabled' : 'connected';
       document.getElementById('setHeartbeat').checked = configData.dailyHeartbeat !== false;
       document.getElementById('setPaused').checked = Boolean(configData.paused);
 
@@ -1904,6 +2315,8 @@
     } catch (e) {
       toast(e.message, 'err');
       document.getElementById('statusBar').textContent = 'Gagal terhubung';
+      connState = 'error';
+      refreshBotBadge();
     } finally {
       if (rIcon) rIcon.classList.remove('spin');
     }
@@ -2016,26 +2429,48 @@
         const isFresh = latest?.ts && (now - latest.ts) < (3 * DAY_MS);
 
         let chBadgeHtml = '';
-        let timeText = '';
+        let timeHtml = '';
         if (latest && !latest.noneFound && latest.ts) {
           const chTxt = latest.chNum && latest.chNum !== 'Oneshot' ? `Ch. ${esc(latest.chNum)}` : 'Oneshot';
           chBadgeHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>`;
-          timeText = formatRelativeTime(latest.ts);
+          timeHtml = `
+            <span class="grid-time ${isFresh ? 'fresh' : ''}">
+              ${ICONS.clock}
+              <span>${formatRelativeTime(latest.ts)}</span>
+            </span>
+          `;
         } else if (latest?.noneFound) {
           chBadgeHtml = `<span class="ch-badge none">Belum ada ${targetLangUpper}</span>`;
-          timeText = '0 chapter';
+          timeHtml = `<span class="grid-time">0 ch</span>`;
         } else {
-          chBadgeHtml = `<span class="ch-badge none">${seenCount > 0 ? `${seenCount} ch tersimpan` : 'Baru ditambah'}</span>`;
-          timeText = isSyncingFeed ? 'Memuat...' : 'Klik Cek Update';
+          chBadgeHtml = `<span class="ch-badge none">${seenCount > 0 ? `${seenCount} ch` : 'Baru'}</span>`;
+          timeHtml = `<span class="grid-time">${isSyncingFeed ? 'Memuat...' : 'Belum dicek'}</span>`;
         }
+
+        const groupHtml = latest?.group
+          ? `
+            <div class="grid-group" title="Scanlator: ${esc(latest.group)}">
+              ${ICONS.users}
+              <span>${esc(latest.group)}</span>
+            </div>
+          `
+          : `
+            <div class="grid-group empty">
+              ${ICONS.users}
+              <span>${latest?.noneFound ? 'Belum ada grup' : '—'}</span>
+            </div>
+          `;
+
+        /* PERF: glow dikurangi dari 2 lapis shadow menjadi 1 lapis */
+        const statusDotHtml = st
+          ? `<span class="grid-status-dot" title="${esc(st.label)}"><i style="background:${st.dot};box-shadow:0 0 8px ${st.dot}, 0 0 14px ${st.dot}"></i></span>`
+          : '';
 
         return `
           <article class="grid-card ${isFresh ? 'is-recent' : ''}">
             <div class="grid-poster">
-              <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">
-                <img class="grid-cover-img" src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
-                <div class="grid-gradient"></div>
-              </a>
+              <img class="grid-cover-img" src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgErr(this)" />
+              <div class="grid-gradient"></div>
               <div class="grid-top-bar">
                 <span class="grid-type-pill">
                   ${renderFlagHtml(type.flag, true)}
@@ -2051,26 +2486,22 @@
                 </div>
               </div>
               <div class="grid-bottom-overlay">
-                <span class="grid-rank">#${index + 1}</span>
-                ${st ? `<span class="badge ${st.cls}" style="padding:2px 6px;font-size:0.62rem">${st.label}</span>` : ''}
+                <div class="grid-meta-row">
+                  <span class="grid-rank">#${index + 1}</span>
+                  ${statusDotHtml}
+                </div>
+                <div class="grid-title">
+                  <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">${esc(title)}</a>
+                </div>
               </div>
             </div>
             <div class="grid-body">
-              <div class="grid-title">
-                <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener">${esc(title)}</a>
-              </div>
               <div class="grid-footer">
-                <div class="grid-ch-row">${chBadgeHtml}</div>
-                ${latest?.group ? `
-                  <div class="grid-time" style="color:#94a3b8" title="${esc(latest.group)}">
-                    ${ICONS.users}
-                    <span style="overflow:hidden;text-overflow:ellipsis">${esc(latest.group)}</span>
-                  </div>
-                ` : ''}
-                <div class="grid-time ${isFresh ? 'fresh' : ''}">
-                  ${ICONS.clock}
-                  <span>${timeText}</span>
+                <div class="grid-ch-row">
+                  ${chBadgeHtml}
+                  ${timeHtml}
                 </div>
+                ${groupHtml}
               </div>
             </div>
           </article>
@@ -2112,7 +2543,7 @@
       return `
         <article class="manga-card ${isFresh ? 'is-recent' : ''}">
           <div class="cover-wrap">
-            <img src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
+            <img src="${esc(coverSrc)}" data-raw="${esc(rawCover)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgErr(this)" />
             <span class="rank-tag">#${index + 1}</span>
           </div>
           <div class="info">
@@ -2313,7 +2744,7 @@
         return `
           <div class="manga-card">
             <div class="cover-wrap">
-              <img src="${esc(proxyCover(rawCov))}" data-raw="${esc(rawCov)}" referrerpolicy="no-referrer" loading="lazy" onerror="handleImgErr(this)" />
+              <img src="${esc(proxyCover(rawCov))}" data-raw="${esc(rawCov)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="handleImgErr(this)" />
             </div>
             <div class="info">
               <div class="title">
@@ -2325,7 +2756,7 @@
                   <span>${type.label}</span>
                 </span>
                 ${st ? `<span class="badge ${st.cls}">${st.label}</span>` : ''}
-                <span class="badge" style="background:${hasLang ? 'var(--emerald-soft);color:#34d399' : 'var(--rose-soft);color:#fb7185'}">
+                <span class="badge" style="background:${hasLang ? 'rgba(34, 197, 94, 0.22);color:#4ade80' : 'rgba(251, 113, 133, 0.22);color:#fda4af'}">
                   ${hasLang ? `Ada ${targetLang.toUpperCase()}` : `No ${targetLang.toUpperCase()}`}
                 </span>
               </div>
@@ -2337,7 +2768,7 @@
         `;
       }).join('');
     } catch (e) {
-      box.innerHTML = `<div class="empty-state" style="color:#fb7185">Gagal mencari: ${esc(e.message)}</div>`;
+      box.innerHTML = `<div class="empty-state" style="color:#fda4af">Gagal mencari: ${esc(e.message)}</div>`;
     }
   }
 
@@ -2369,7 +2800,9 @@
       const latest = await ghApi('/contents/watcher_config.json');
       const selectedLang = document.getElementById('ddLang')._value || 'id';
       const newCfg = {
+        ...configData,
         lang: selectedLang,
+        intervalMinutes: Number(document.getElementById('ddInterval')._value) || 10,
         dailyHeartbeat: document.getElementById('setHeartbeat').checked,
         paused: document.getElementById('setPaused').checked
       };
@@ -2411,6 +2844,22 @@
       }, 4000);
     }
   }
+  /* ---------- EFEK BLING SAAT KARTU / COVER / JUDUL DISENTUH ---------- */
+  document.addEventListener('touchstart', (e) => {
+    if (e.target.closest('button')) return;
+    const card = e.target.closest('.manga-card, .grid-card');
+    if (!card) return;
+    const cover = card.querySelector('.cover-wrap, .grid-poster');
+    if (!cover) return;
+
+    cover.classList.remove('bling');
+    void cover.offsetWidth;
+    cover.classList.add('bling');
+
+    clearTimeout(cover._blingTimer);
+    cover._blingTimer = setTimeout(() => cover.classList.remove('bling'), 1100);
+  }, { passive: true });
+;
 
   initDropdowns();
   setViewMode(viewMode);
