@@ -311,6 +311,16 @@
     .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .auth-field { margin-bottom: 10px; }
     .auth-grid .auth-field { margin-bottom: 0; }
+    .auth-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .auth-label-row label {
+      margin-bottom: 0 !important;
+    }
     .auth-field label {
       display: block;
       font-size: 0.72rem;
@@ -318,10 +328,388 @@
       color: var(--text-soft);
       margin-bottom: 6px;
     }
-    .auth-input { position: relative; display: flex; align-items: center; }
-    .auth-input > .icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+    .token-top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .token-chip-btn {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .token-chip-btn:hover { background: var(--surface-3); color: #fff; }
+    .token-chip-btn.paste {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    .token-chip-btn.paste:hover { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .token-chip-btn.copy {
+      color: #c084fc;
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+    .token-chip-btn.copy:hover { background: rgba(139, 92, 246, 0.22); color: #d8b4fe; }
+
+    .auth-input { position: relative; display: flex; align-items: center; border-radius: var(--radius-md); }
+    .auth-input > .icon { position: absolute; left: 12px; color: var(--muted); pointer-events: none; transition: color 0.2s ease; }
     .auth-input input { padding-left: 36px; }
-    .auth-input.has-actions input { padding-right: 92px; }
+    .auth-input.has-eye input { padding-right: 40px; }
+
+    /* ANIMASI SAAT SELESAI PASTE TOKEN */
+    .auth-input.token-pasted {
+      animation: tokenPasteFlash 0.65s var(--ease-out-expo);
+    }
+    .auth-input.token-pasted > .icon {
+      color: #34d399;
+    }
+    .auth-input.token-pasted input {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+    @keyframes tokenPasteFlash {
+      0% { transform: scale(0.98); }
+      35% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    /* ANIMASI SAAT MENEKAN PUTUSKAN TOKEN */
+    .auth-input.token-wiping {
+      animation: tokenShakeWarn 0.42s var(--ease-out-expo);
+    }
+    .auth-input.token-wiping > .icon {
+      color: #fb7185;
+    }
+    .auth-input.token-wiping input {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28), 0 0 18px rgba(244, 63, 94, 0.25);
+    }
+    @keyframes tokenShakeWarn {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+    .btn-disconnect-pulse {
+      animation: btnDisconnectPulse 0.42s var(--ease-out-expo);
+    }
+    @keyframes btnDisconnectPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      45% { transform: scale(0.95); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    /* ANIMASI DELETE / DISINTEGRATE SAAT KONFIRMASI YA, PUTUSKAN */
+    .modal-card.modal-disintegrating {
+      animation: modalDisintegrate 0.34s var(--ease-out-expo) forwards;
+    }
+    @keyframes modalDisintegrate {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+      100% { opacity: 0; transform: scale(0.88) translateY(14px); filter: blur(4px); }
+    }
+
+    .manga-list.anim-disconnect-wipe .manga-card,
+    .manga-grid.anim-disconnect-wipe .grid-card {
+      animation: cardDisconnectWipe 0.44s var(--ease-out-expo) both;
+      animation-delay: calc(min(var(--i, 0), 10) * 35ms);
+    }
+    @keyframes cardDisconnectWipe {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+      55% { opacity: 0.45; transform: scale(0.96) translateY(-4px) rotate(-0.6deg); filter: blur(1.5px); }
+      100% { opacity: 0; transform: scale(0.92) translateY(10px); filter: blur(3px); }
+    }
+
+    /* ANIMASI PUTAR SAAT SIMPAN & HUBUNGKAN */
+    .btn-spin-icon {
+      animation: spin 0.85s linear infinite;
+    }
+
+    /* ANIMASI CEK UPDATE SEKARANG */
+    .run-control-card {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+    .run-control-card.is-checking {
+      border-color: rgba(52, 211, 153, 0.52);
+      box-shadow: 0 6px 26px rgba(16, 185, 129, 0.16);
+      animation: runCardGlow 1.8s ease-in-out infinite;
+    }
+    @keyframes runCardGlow {
+      0%, 100% { box-shadow: 0 4px 18px rgba(16, 185, 129, 0.12); }
+      50% { box-shadow: 0 6px 28px rgba(16, 185, 129, 0.26); }
+    }
+    .run-control-card.is-done {
+      animation: runCardDoneFlash 0.75s var(--ease-out-expo);
+    }
+    @keyframes runCardDoneFlash {
+      0% { border-color: rgba(52, 211, 153, 0.88); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 8px 26px rgba(16, 185, 129, 0.28); }
+      100% { border-color: var(--border); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+    }
+
+    .run-scan-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: rgba(16, 185, 129, 0.12);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .run-control-card.is-checking .run-scan-track {
+      opacity: 1;
+    }
+    .run-scan-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 42%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent 0%, #34d399 45%, #38bdf8 80%, transparent 100%);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+      animation: runScanSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes runScanSweep {
+      0% { left: -45%; }
+      100% { left: 105%; }
+    }
+
+    #btnRun {
+      position: relative;
+      overflow: hidden;
+    }
+    #btnRun::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(167, 243, 208, 0.3) 50%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+    #btnRun.is-checking {
+      opacity: 1 !important;
+      cursor: wait;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(14, 116, 144, 0.34) 100%);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #a7f3d0;
+      animation: runBtnPulse 1.3s ease-in-out infinite;
+    }
+    #btnRun.is-checking::after {
+      animation: addBtnShimmer 1.2s ease-in-out infinite;
+    }
+    @keyframes runBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15), 0 4px 16px rgba(16, 185, 129, 0.22); }
+      50% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.28), 0 8px 24px rgba(16, 185, 129, 0.38); }
+    }
+    #btnRun.is-done {
+      opacity: 1 !important;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.36) 0%, rgba(5, 150, 105, 0.46) 100%);
+      border-color: rgba(52, 211, 153, 0.8);
+      color: #d1fae5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 8px 24px rgba(16, 185, 129, 0.36);
+      animation: addBtnSavedPop 0.45s var(--ease-spring) both;
+    }
+    #btnRun.is-done::after {
+      animation: addBtnShimmer 0.75s var(--ease-out-expo) 1;
+    }
+
+    .radar-sweep-icon {
+      animation: spin 1.35s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.75));
+    }
+
+    #lastRunInfo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 18px;
+      transition: color 0.22s ease;
+    }
+    #lastRunInfo.is-checking {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    #lastRunInfo.is-done {
+      color: #34d399;
+      font-weight: 600;
+    }
+    .run-live-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+    .run-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid #34d399;
+      animation: dotPing 1.3s ease-out infinite;
+    }
+
+    /* ANIMASI SIMPAN DATA PADA MENU TAMBAH */
+    #btnAddLinks {
+      position: relative;
+      overflow: hidden;
+    }
+    #btnAddLinks::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(167, 243, 208, 0.28) 50%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+    #btnAddLinks.is-saving {
+      opacity: 1 !important;
+      cursor: wait;
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 6px 20px rgba(16, 185, 129, 0.28);
+      animation: addBtnPulse 1.2s ease-in-out infinite;
+    }
+    #btnAddLinks.is-saving::after {
+      animation: addBtnShimmer 1.15s ease-in-out infinite;
+    }
+    @keyframes addBtnShimmer {
+      0% { left: -120%; }
+      100% { left: 150%; }
+    }
+    @keyframes addBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.14), 0 4px 16px rgba(16, 185, 129, 0.22); }
+      50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.26), 0 8px 24px rgba(16, 185, 129, 0.36); }
+    }
+    #btnAddLinks.is-saved {
+      opacity: 1 !important;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.45) 100%);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #d1fae5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24), 0 8px 24px rgba(16, 185, 129, 0.36);
+      animation: addBtnSavedPop 0.45s var(--ease-spring) both;
+    }
+    #btnAddLinks.is-saved::after {
+      animation: addBtnShimmer 0.75s var(--ease-out-expo) 1;
+    }
+    @keyframes addBtnSavedPop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.022); }
+      100% { transform: scale(1); }
+    }
+    .check-draw-icon polyline {
+      stroke-dasharray: 26;
+      stroke-dashoffset: 26;
+      animation: checkStrokeDraw 0.42s var(--ease-out-expo) 0.06s forwards;
+    }
+    @keyframes checkStrokeDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .link-card {
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .link-card.is-saving {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 6px 26px rgba(16, 185, 129, 0.14);
+    }
+    .link-card.save-success-card {
+      animation: linkCardSuccessGlow 0.75s var(--ease-out-expo);
+    }
+    @keyframes linkCardSuccessGlow {
+      0% { border-color: rgba(52, 211, 153, 0.85); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 10px 30px rgba(16, 185, 129, 0.26); }
+      100% { border-color: rgba(59, 130, 246, 0.24); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); }
+    }
+
+    .link-editor-box.is-saving {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .link-editor-box.save-success {
+      animation: linkBoxSaveSuccess 0.65s var(--ease-out-expo);
+    }
+    @keyframes linkBoxSaveSuccess {
+      0% {
+        transform: scale(0.985);
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28), 0 0 20px rgba(16, 185, 129, 0.24);
+      }
+      40% {
+        transform: scale(1.01);
+        border-color: #34d399;
+      }
+      100% {
+        transform: scale(1);
+        border-color: var(--border-strong);
+        box-shadow: none;
+      }
+    }
+    .link-editor-box.save-error-shake {
+      animation: tokenShakeWarn 0.42s var(--ease-out-expo);
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.24);
+    }
+    .link-count-pill.is-saving {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+      animation: pillPulseSave 0.95s ease-in-out infinite;
+    }
+    @keyframes pillPulseSave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .badge-pop {
+      display: inline-block;
+      animation: statBounce 0.4s var(--ease-spring) both;
+    }
+
+    .input-mini-btn {
+      position: absolute;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .input-mini-btn:hover { background: var(--surface-3); color: #fff; }
+
     .auth-hint {
       display: flex;
       gap: 8px;
@@ -421,6 +809,11 @@
       font-size: 0.86rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    textarea {
+      min-width: 100%;
+      max-width: 100%;
+      resize: vertical;
+    }
     input:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
@@ -430,30 +823,207 @@
     .row { display: flex; gap: 8px; }
     .row > * { flex: 1; }
 
-    /* TOKEN INPUT */
-    .token-actions {
-      position: absolute;
-      right: 6px;
+    /* MENU TEMPEL LINK MANGADEX */
+    .link-card {
+      background: linear-gradient(180deg, rgba(24, 34, 53, 0.82) 0%, var(--surface) 100%);
+      border-color: rgba(59, 130, 246, 0.24);
+    }
+    .link-card-head {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .input-mini-btn {
-      height: 28px;
-      padding: 0 8px;
+    .link-card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22) 0%, rgba(16, 185, 129, 0.22) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #60a5fa;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .link-card-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .link-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .link-card-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .link-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(100, 116, 139, 0.14);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .link-count-pill.has-links {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .link-editor-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 11px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .link-editor-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .link-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 8px;
+      background: rgba(17, 24, 39, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .link-tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .link-tool-btn {
+      height: 27px;
+      padding: 0 9px;
       border-radius: 7px;
+      font-size: 0.71rem;
+      font-weight: 600;
       background: var(--surface-2);
       border: 1px solid var(--border-strong);
       color: var(--text-soft);
-      font-size: 0.72rem;
-      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
+      white-space: nowrap;
     }
-    .input-mini-btn.icon-only { width: 28px; padding: 0; }
-    .input-mini-btn:hover { background: var(--surface-3); color: #fff; }
+    .link-tool-btn:hover { background: var(--surface-3); color: #fff; }
+    .link-tool-btn.paste {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    .link-tool-btn.paste:hover { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .link-tool-btn.copy {
+      color: #c084fc;
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+    .link-tool-btn.copy:hover { background: rgba(139, 92, 246, 0.22); color: #d8b4fe; }
+    .link-tool-btn.select {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .link-tool-btn.select:hover { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .link-tool-btn.del {
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+    .link-tool-btn.del:hover { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+
+    .link-editor-box textarea {
+      display: block;
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+      height: 86px;
+      min-height: 64px;
+      max-height: 420px;
+      resize: none;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      box-shadow: none !important;
+    }
+
+    /* RESIZE BAR TERLIHAT & MUDAH DI-DRAG / DIKLIK */
+    .resize-handle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      background: rgba(17, 24, 39, 0.86);
+      border-top: 1px solid var(--border);
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    .resize-handle-bar:hover,
+    .resize-handle-bar.dragging {
+      background: rgba(31, 43, 66, 0.96);
+    }
+    .resize-grip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .resize-grip-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+      width: 24px;
+    }
+    .resize-grip-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(148, 163, 184, 0.45);
+    }
+    .resize-step-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .resize-step-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+    .resize-step-btn:hover { background: var(--surface-3); color: #fff; }
 
     /* BUTTONS */
     button {
@@ -473,9 +1043,30 @@
     }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
-    button.btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
+    button.btn-emerald {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.34) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+      box-shadow: 0 4px 14px rgba(6, 78, 59, 0.24);
+    }
+    button.btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(6, 78, 59, 0.44) 100%);
+      border-color: rgba(52, 211, 153, 0.52);
+      color: #a7f3d0;
+    }
+    button.btn-rose {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22) 0%, rgba(136, 19, 55, 0.34) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+      box-shadow: 0 4px 14px rgba(136, 19, 55, 0.24);
+    }
+    button.btn-rose:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.3) 0%, rgba(136, 19, 55, 0.44) 100%);
+      border-color: rgba(251, 113, 133, 0.52);
+      color: #fecdd3;
+    }
     button.btn-ghost { background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-soft); }
+    #refreshIcon { color: #60a5fa; }
     button.btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: var(--radius-sm); }
     button.icon-btn {
       width: 32px;
@@ -491,10 +1082,35 @@
       color: #fff;
       border-color: var(--border-strong);
     }
-    button.icon-btn.danger:hover, button.icon-btn.danger:active {
-      background: var(--rose-soft);
+    button.icon-btn.link-btn {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.28);
+    }
+    button.icon-btn.link-btn:hover, button.icon-btn.link-btn:active {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+    button.icon-btn.copy-btn {
+      color: #c084fc;
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+    button.icon-btn.copy-btn:hover, button.icon-btn.copy-btn:active {
+      background: rgba(139, 92, 246, 0.22);
+      color: #d8b4fe;
+      border-color: rgba(167, 139, 250, 0.45);
+    }
+    button.icon-btn.danger {
       color: #fb7185;
-      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+    button.icon-btn.danger:hover, button.icon-btn.danger:active {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
     }
 
     /* TOMBOL KUNCI TOKEN - EMAS BERCAHAYA + ANIMASI AKTIF */
@@ -565,39 +1181,21 @@
       transition: color 0.24s ease, transform 0.14s var(--ease-out-expo);
     }
     .tab:active { transform: scale(0.96); }
-    .tab.active {
-      color: #fff;
-    }
+    .tab.active { color: #fff; }
 
     /* ANIMASI PERPINDAHAN TAB */
-    .tab-panel.tab-enter-right {
-      animation: tabSlideInRight 0.3s var(--ease-out-expo) both;
-    }
-    .tab-panel.tab-enter-left {
-      animation: tabSlideInLeft 0.3s var(--ease-out-expo) both;
-    }
+    .tab-panel.tab-enter-right { animation: tabSlideInRight 0.3s var(--ease-out-expo) both; }
+    .tab-panel.tab-enter-left { animation: tabSlideInLeft 0.3s var(--ease-out-expo) both; }
     @keyframes tabSlideInRight {
-      from {
-        opacity: 0;
-        transform: translateX(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
     }
     @keyframes tabSlideInLeft {
-      from {
-        opacity: 0;
-        transform: translateX(-16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
-    /* ANIMASI STAGGERED & DIRECTIONAL UNTUK KARTU KOMIK SAAT FILTER / TYPE / SORT BERUBAH */
+    /* ANIMASI STAGGERED & DIRECTIONAL UNTUK KARTU KOMIK */
     .manga-list.anim-slide-right .manga-card,
     .manga-grid.anim-slide-right .grid-card {
       animation: cardSlideRight 0.36s var(--ease-out-expo) both;
@@ -619,81 +1217,99 @@
       animation-delay: calc(min(var(--i, 0), 12) * 26ms);
     }
     .manga-list.anim-slide-right .empty-state,
-    .manga-grid.anim-slide-right .empty-state {
-      animation: cardSlideRight 0.32s var(--ease-out-expo) both;
-    }
+    .manga-grid.anim-slide-right .empty-state { animation: cardSlideRight 0.32s var(--ease-out-expo) both; }
     .manga-list.anim-slide-left .empty-state,
-    .manga-grid.anim-slide-left .empty-state {
-      animation: cardSlideLeft 0.32s var(--ease-out-expo) both;
-    }
+    .manga-grid.anim-slide-left .empty-state { animation: cardSlideLeft 0.32s var(--ease-out-expo) both; }
     .manga-list.anim-filter-up .empty-state,
     .manga-grid.anim-filter-up .empty-state,
     .manga-list.anim-sort .empty-state,
-    .manga-grid.anim-sort .empty-state {
-      animation: cardFilterUp 0.32s var(--ease-out-expo) both;
-    }
+    .manga-grid.anim-sort .empty-state { animation: cardFilterUp 0.32s var(--ease-out-expo) both; }
 
     @keyframes cardSlideRight {
-      from {
-        opacity: 0;
-        transform: translateX(20px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+      from { opacity: 0; transform: translateX(20px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes cardSlideLeft {
-      from {
-        opacity: 0;
-        transform: translateX(-20px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+      from { opacity: 0; transform: translateX(-20px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes cardFilterUp {
-      from {
-        opacity: 0;
-        transform: translateY(15px) scale(0.975);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(15px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes cardSortIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.965);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(12px) scale(0.965); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* ANIMASI HALUS UNTUK SEARCH RESULT DI TAB TAMBAH */
-    .list-fade-in {
-      animation: listSoftFade 0.28s var(--ease-out-expo) both;
-    }
+    .list-fade-in { animation: listSoftFade 0.28s var(--ease-out-expo) both; }
     @keyframes listSoftFade {
-      from {
-        opacity: 0.25;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0.25; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SKELETON LOADING SAAT LOAD DATA */
+    @keyframes shimmerPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel-bar {
+      background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.55) 25%,
+        rgba(51, 65, 85, 0.85) 50%,
+        rgba(30, 41, 59, 0.55) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmerPulse 1.45s ease-in-out infinite;
+      border-radius: 7px;
+    }
+    .skeleton-card {
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      background: linear-gradient(145deg, var(--surface) 0%, rgba(24, 34, 53, 0.55) 100%);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      align-items: center;
+      animation: cardFilterUp 0.3s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+    .skeleton-cover {
+      width: 68px;
+      height: 97px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .skeleton-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .skeleton-grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      animation: cardFilterUp 0.3s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+    .skeleton-grid-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 0;
+    }
+    .skeleton-grid-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     /* SEARCH & CUSTOM DROPDOWN TOOLBAR */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 10px;
-    }
+    .search-wrap { position: relative; margin-bottom: 10px; }
     .search-wrap .search-icon {
       position: absolute;
       left: 12px;
@@ -738,16 +1354,10 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    .filter-toolbar .custom-select {
-      flex: 1;
-      min-width: 0;
-    }
+    .filter-toolbar .custom-select { flex: 1; min-width: 0; }
 
     /* CUSTOM SELECT DROPDOWN */
-    .custom-select {
-      position: relative;
-      user-select: none;
-    }
+    .custom-select { position: relative; user-select: none; }
     .cs-trigger {
       width: 100%;
       display: flex;
@@ -765,31 +1375,13 @@
       transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s var(--ease-out-expo);
     }
     .cs-trigger:active { transform: scale(0.98); }
-    .cs-trigger.cs-picked {
-      animation: csPickedPulse 0.36s var(--ease-out-expo);
-    }
+    .cs-trigger.cs-picked { animation: csPickedPulse 0.36s var(--ease-out-expo); }
     @keyframes csPickedPulse {
-      0% {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
-        transform: scale(0.985);
-      }
-      100% {
-        border-color: var(--border-strong);
-        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
-        transform: scale(1);
-      }
+      0% { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24); transform: scale(0.985); }
+      100% { border-color: var(--border-strong); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); transform: scale(1); }
     }
-    .custom-select.in-card .cs-trigger {
-      background: var(--bg);
-      padding: 10px 12px;
-      font-size: 0.85rem;
-    }
-    .custom-select.open .cs-trigger {
-      border-color: var(--primary);
-      color: var(--text);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-    }
+    .custom-select.in-card .cs-trigger { background: var(--bg); padding: 10px 12px; font-size: 0.85rem; }
+    .custom-select.open .cs-trigger { border-color: var(--primary); color: var(--text); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
     .cs-val {
       display: flex;
       align-items: center;
@@ -799,14 +1391,8 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .cs-chevron {
-      color: var(--muted);
-      transition: transform 0.24s var(--ease-out-expo), color 0.2s ease;
-    }
-    .custom-select.open .cs-chevron {
-      transform: rotate(180deg);
-      color: var(--primary);
-    }
+    .cs-chevron { color: var(--muted); transition: transform 0.24s var(--ease-out-expo), color 0.2s ease; }
+    .custom-select.open .cs-chevron { transform: rotate(180deg); color: var(--primary); }
     .cs-menu {
       position: absolute;
       top: calc(100% + 6px);
@@ -824,24 +1410,15 @@
       transform: translateY(-6px) scale(0.98);
       transform-origin: top center;
       pointer-events: none;
-      transition:
-        opacity 0.2s ease,
-        transform 0.24s var(--ease-out-expo),
-        visibility 0s linear 0.24s;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out-expo), visibility 0s linear 0.24s;
     }
-    .custom-select.align-right .cs-menu {
-      left: auto;
-      right: 0;
-    }
+    .custom-select.align-right .cs-menu { left: auto; right: 0; }
     .custom-select.open .cs-menu {
       opacity: 1;
       visibility: visible;
       transform: translateY(0) scale(1);
       pointer-events: auto;
-      transition:
-        opacity 0.2s ease,
-        transform 0.24s var(--ease-out-expo),
-        visibility 0s linear 0s;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out-expo), visibility 0s linear 0s;
     }
     .cs-opt {
       display: flex;
@@ -863,7 +1440,7 @@
     .cs-check { opacity: 0; color: #60a5fa; transition: opacity 0.15s ease; }
     .cs-opt.selected .cs-check { opacity: 1; }
 
-    /* VIEW MODE TOGGLE (LIST / GRID) DENGAN SLIDING INDICATOR */
+    /* VIEW MODE TOGGLE (LIST / GRID) */
     .view-switch {
       position: relative;
       display: flex;
@@ -887,9 +1464,7 @@
       pointer-events: none;
       z-index: 0;
     }
-    .view-switch.is-grid .view-indicator {
-      transform: translateX(32px);
-    }
+    .view-switch.is-grid .view-indicator { transform: translateX(32px); }
     .view-btn {
       position: relative;
       z-index: 1;
@@ -901,11 +1476,9 @@
       color: var(--muted);
       transition: color 0.22s ease, transform 0.14s ease;
     }
-    .view-btn.active {
-      color: #fff;
-    }
+    .view-btn.active { color: #fff; }
 
-    /* TYPE FILTER PILLS DENGAN SLIDING INDICATOR */
+    /* TYPE FILTER PILLS */
     .pills {
       position: relative;
       display: flex;
@@ -948,11 +1521,7 @@
       transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.14s var(--ease-out-expo);
     }
     .pill:active { transform: scale(0.95); }
-    .pill.active {
-      background: transparent;
-      color: #60a5fa;
-      border-color: transparent;
-    }
+    .pill.active { background: transparent; color: #60a5fa; border-color: transparent; }
 
     /* BADGES */
     .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
@@ -972,27 +1541,10 @@
     .type-zh { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
     .type-other { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    /* WARNA STATUS KOMIK LEBIH TERANG & CERAH */
-    .st-ongoing {
-      background: rgba(34, 197, 94, 0.22);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.42);
-    }
-    .st-completed {
-      background: rgba(56, 189, 248, 0.22);
-      color: #7dd3fc;
-      border: 1px solid rgba(125, 211, 252, 0.42);
-    }
-    .st-hiatus {
-      background: rgba(250, 204, 21, 0.22);
-      color: #fde047;
-      border: 1px solid rgba(253, 224, 71, 0.42);
-    }
-    .st-cancelled {
-      background: rgba(251, 113, 133, 0.24);
-      color: #fda4af;
-      border: 1px solid rgba(253, 164, 175, 0.45);
-    }
+    .st-ongoing { background: rgba(34, 197, 94, 0.22); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.42); }
+    .st-completed { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.42); }
+    .st-hiatus { background: rgba(250, 204, 21, 0.22); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.42); }
+    .st-cancelled { background: rgba(251, 113, 133, 0.24); color: #fda4af; border: 1px solid rgba(253, 164, 175, 0.45); }
 
     .ch-badge {
       display: inline-flex;
@@ -1006,17 +1558,8 @@
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.28);
     }
-    .ch-badge.fresh {
-      background: rgba(16, 185, 129, 0.18);
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.36);
-    }
-    .ch-badge.none {
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--muted);
-      border-color: rgba(148, 163, 184, 0.18);
-      font-weight: 600;
-    }
+    .ch-badge.fresh { background: rgba(16, 185, 129, 0.18); color: #4ade80; border-color: rgba(74, 222, 128, 0.36); }
+    .ch-badge.none { background: rgba(148, 163, 184, 0.1); color: var(--muted); border-color: rgba(148, 163, 184, 0.18); font-weight: 600; }
 
     /* LIST VIEW */
     .manga-list { display: flex; flex-direction: column; gap: 10px; }
@@ -1044,7 +1587,7 @@
       border: 1px solid var(--border-strong);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
-    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: -webkit-optimize-contrast; }
     .rank-tag {
       position: absolute;
       top: 4px;
@@ -1080,11 +1623,7 @@
       color: var(--muted);
       margin-top: 7px;
     }
-    .meta-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .meta-chip { display: inline-flex; align-items: center; gap: 4px; }
     .meta-chip.fresh { color: #4ade80; font-weight: 600; }
     .uploader-chip {
       display: inline-flex;
@@ -1102,14 +1641,8 @@
     .actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
 
     /* GRID VIEW */
-    .manga-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 500px) {
-      .manga-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .manga-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 500px) { .manga-grid { grid-template-columns: repeat(3, 1fr); } }
     .grid-card {
       background: linear-gradient(180deg, var(--surface) 0%, rgba(17, 24, 39, 0.85) 100%);
       border: 1px solid var(--border);
@@ -1131,16 +1664,13 @@
       background: var(--surface-2);
       overflow: hidden;
     }
-    .grid-poster > a {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    .grid-poster > a { display: block; width: 100%; height: 100%; }
     .grid-cover-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      image-rendering: -webkit-optimize-contrast;
     }
     .grid-gradient {
       position: absolute;
@@ -1169,7 +1699,7 @@
       gap: 5px;
     }
 
-    /* EFEK BLING / GARIS CAHAYA MIRING PADA COVER (LIST & GRID) */
+    /* EFEK BLING & ZOOM COVER */
     .cover-wrap::after,
     .grid-poster::after {
       content: "";
@@ -1190,54 +1720,31 @@
       pointer-events: none;
       z-index: 2;
     }
-
     @media (hover: hover) {
       .manga-card:hover .cover-wrap::after,
-      .grid-card:hover .grid-poster::after {
-        animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
+      .grid-card:hover .grid-poster::after { animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     }
-
     .cover-wrap.bling::after,
-    .grid-poster.bling::after {
-      animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
+    .grid-poster.bling::after { animation: coverBling 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     @keyframes coverBling {
       0% { left: -110%; }
       100% { left: 145%; }
     }
-
-    /* ANIMASI ZOOM HALUS PADA COVER (LANGSUNG KEMBALI) */
     @media (hover: hover) {
       .manga-card:hover .cover-wrap img,
-      .grid-card:hover .grid-cover-img {
-        animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
+      .grid-card:hover .grid-cover-img { animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     }
-
     .cover-wrap.bling img,
-    .grid-poster.bling .grid-cover-img {
-      animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
+    .grid-poster.bling .grid-cover-img { animation: coverZoomPulse 1.05s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     @keyframes coverZoomPulse {
       0% { transform: scale(1); }
       40% { transform: scale(1.06); }
       100% { transform: scale(1); }
     }
-
-    /* NONAKTIFKAN EFEK BLING & ZOOM COVER JIKA DIMATIKAN DI SETTINGS */
     body.no-cover-anim .cover-wrap::after,
-    body.no-cover-anim .grid-poster::after {
-      display: none !important;
-      animation: none !important;
-    }
+    body.no-cover-anim .grid-poster::after { display: none !important; animation: none !important; }
     body.no-cover-anim .cover-wrap img,
-    body.no-cover-anim .grid-cover-img {
-      animation: none !important;
-      transform: none !important;
-    }
+    body.no-cover-anim .grid-cover-img { animation: none !important; transform: none !important; }
 
     .grid-type-pill {
       display: inline-flex;
@@ -1253,12 +1760,7 @@
       color: #f8fafc;
       border: 1px solid var(--glass-border);
     }
-    .grid-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
+    .grid-top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .grid-mini-btn {
       width: 27px;
       height: 27px;
@@ -1291,11 +1793,7 @@
       gap: 6px;
       pointer-events: none;
     }
-    .grid-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .grid-meta-row { display: flex; align-items: center; gap: 6px; }
     .grid-rank {
       font-size: 0.66rem;
       font-weight: 800;
@@ -1314,12 +1812,7 @@
       background: rgba(7, 11, 20, 0.68);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .grid-status-dot i {
-      display: block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
+    .grid-status-dot i { display: block; width: 9px; height: 9px; border-radius: 50%; }
     .grid-title {
       font-weight: 700;
       font-size: 0.84rem;
@@ -1333,33 +1826,10 @@
     .grid-title a { color: #fff; text-decoration: none; pointer-events: auto; }
     .grid-title a:hover { color: #93c5fd; }
 
-    /* GRID FOOTER */
-    .grid-body {
-      padding: 9px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-    }
-    .grid-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .grid-ch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      min-width: 0;
-    }
-    .grid-ch-row .ch-badge {
-      flex-shrink: 0;
-      max-width: 62%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .grid-body { padding: 9px 10px 10px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+    .grid-footer { display: flex; flex-direction: column; gap: 6px; }
+    .grid-ch-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .grid-ch-row .ch-badge { flex-shrink: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .grid-time {
       font-size: 0.66rem;
       color: var(--muted);
@@ -1384,15 +1854,8 @@
       border-top: 1px solid rgba(148, 163, 184, 0.1);
     }
     .grid-group svg { color: #60a5fa; }
-    .grid-group span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .grid-group.empty {
-      color: var(--muted);
-      opacity: 0.65;
-    }
+    .grid-group span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-group.empty { color: var(--muted); opacity: 0.65; }
     .grid-group.empty svg { color: var(--muted); }
 
     /* CUSTOM TOGGLE SWITCH */
@@ -1406,11 +1869,7 @@
     }
     .switch-row:last-of-type { border-bottom: none; margin-bottom: 12px; }
     .switch-row.no-bottom-gap:last-of-type { margin-bottom: 0; padding-bottom: 4px; }
-    .switch-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
+    .switch-left { display: flex; align-items: flex-start; gap: 10px; }
     .switch-icon {
       width: 32px;
       height: 32px;
@@ -1427,13 +1886,7 @@
     .switch-icon.violet { color: #a78bfa; }
     .switch-title { font-size: 0.87rem; font-weight: 600; color: var(--text); }
     .switch-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .toggle {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
+    .toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; margin: 0; }
     .slider {
       position: absolute;
@@ -1493,16 +1946,8 @@
       will-change: transform, opacity;
       transition: opacity 0.22s ease, transform 0.28s var(--ease-out-expo);
     }
-    .modal-backdrop.open .modal-card {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .modal-backdrop.open .modal-card { opacity: 1; transform: scale(1) translateY(0); }
+    .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .modal-danger-icon {
       width: 38px;
       height: 38px;
@@ -1524,13 +1969,7 @@
       border-radius: 12px;
       margin-bottom: 14px;
     }
-    .modal-preview img {
-      width: 42px;
-      height: 58px;
-      border-radius: 7px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
+    .modal-preview img { width: 42px; height: 58px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
 
     /* EMPTY STATE & TOAST */
     .empty-state {
@@ -1563,20 +2002,14 @@
       visibility: hidden;
       pointer-events: none;
       will-change: transform, opacity;
-      transition:
-        opacity 0.24s ease,
-        transform 0.3s var(--ease-out-expo),
-        visibility 0s linear 0.3s;
+      transition: opacity 0.24s ease, transform 0.3s var(--ease-out-expo), visibility 0s linear 0.3s;
     }
     .toast.show {
       opacity: 1;
       visibility: visible;
       transform: translate3d(-50%, 0, 0) scale(1);
       pointer-events: auto;
-      transition:
-        opacity 0.24s ease,
-        transform 0.3s var(--ease-out-expo),
-        visibility 0s linear 0s;
+      transition: opacity 0.24s ease, transform 0.3s var(--ease-out-expo), visibility 0s linear 0s;
     }
     .toast.err { background: #7f1d1d; border-color: rgba(248, 113, 113, 0.4); }
     .toast.ok { background: #064e3b; border-color: rgba(52, 211, 153, 0.4); }
@@ -1584,6 +2017,110 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 0.9s linear infinite; }
+        /* PEMELIHARAAN & CACHE CARD */
+    .cache-card {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.14) 0%, var(--surface) 48%);
+      border-color: rgba(56, 189, 248, 0.24);
+    }
+    .cache-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: rgba(100, 116, 139, 0.14);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .cache-pill.ok {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+    .cache-pill.warn {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+    .cache-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .cache-metric-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .cache-metric-val {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .cache-metric-lbl {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-sky {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(37, 99, 235, 0.3) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      box-shadow: 0 4px 14px rgba(14, 116, 144, 0.22);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(37, 99, 235, 0.4) 100%);
+      border-color: rgba(125, 211, 252, 0.55);
+      color: #bae6fd;
+    }
+    .btn-sky.is-done {
+      opacity: 1 !important;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.45) 100%);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #d1fae5;
+      animation: addBtnSavedPop 0.45s var(--ease-spring) both;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.34) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fcd34d;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.22);
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(180, 83, 9, 0.44) 100%);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fde68a;
+    }
+    .btn-amber.is-done {
+      opacity: 1 !important;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.45) 100%);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #d1fae5;
+      animation: addBtnSavedPop 0.45s var(--ease-spring) both;
+    }
+    .modal-warn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -1610,7 +2147,7 @@
     </div>
   </header>
 
-  <!-- AUTH FLOATING SHEET (GPU TRANSFORM/OPACITY ONLY, ZERO PAGE REFLOW) -->
+  <!-- AUTH FLOATING SHEET -->
   <div class="auth-backdrop" id="authBackdrop" onclick="setAuthOpen(false)"></div>
   <div class="auth-sheet" id="authSheet" role="dialog" aria-label="Koneksi GitHub API">
     <section class="card auth-card" id="authCard">
@@ -1643,19 +2180,25 @@
       </div>
 
       <div class="auth-field">
-        <label for="cfgToken">Personal Access Token</label>
-        <div class="auth-input has-actions">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off" />
-          <div class="token-actions">
-            <button type="button" class="input-mini-btn icon-only" id="btnToggleToken" title="Lihat/Sembunyikan Token" onclick="toggleTokenVisibility()">
-              <svg class="icon icon-sm" id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-            <button type="button" class="input-mini-btn" title="Tempel dari Clipboard" onclick="pasteToken()">
+        <div class="auth-label-row">
+          <label for="cfgToken">Personal Access Token</label>
+          <div class="token-top-actions">
+            <button type="button" class="token-chip-btn paste" title="Tempel token dari clipboard" onclick="pasteToken()">
               <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
               <span>Paste</span>
             </button>
+            <button type="button" class="token-chip-btn copy" title="Salin token" onclick="copyToken()">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
           </div>
+        </div>
+        <div class="auth-input has-eye" id="tokenInputWrap">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+          <button type="button" class="input-mini-btn" id="btnToggleToken" title="Lihat/Sembunyikan Token" onclick="toggleTokenVisibility()">
+            <svg class="icon icon-sm" id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
       </div>
 
@@ -1665,11 +2208,11 @@
       </div>
 
       <div class="row">
-        <button type="button" class="btn-emerald" style="flex:2" onclick="saveAuth()">
-          <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Simpan &amp; Hubungkan</span>
+        <button type="button" class="btn-emerald" id="btnSaveAuth" style="flex:2" onclick="saveAuth()">
+          <svg class="icon" id="saveAuthIcon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="saveAuthText">Simpan &amp; Hubungkan</span>
         </button>
-        <button type="button" class="btn-rose" style="flex:1" onclick="askDisconnectAuth()">
+        <button type="button" class="btn-rose" id="btnDisconnectAuth" style="flex:1" onclick="askDisconnectAuth()">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
           <span>Putuskan</span>
         </button>
@@ -1729,7 +2272,8 @@
 
     <!-- TAB 1: LIST -->
     <section id="tab-list" class="tab-panel">
-      <div class="card" style="padding:12px">
+      <div class="card run-control-card" id="runControlCard" style="padding:12px">
+        <div class="run-scan-track" aria-hidden="true"><div class="run-scan-bar"></div></div>
         <div class="row">
           <button type="button" class="btn-emerald" id="btnRun" onclick="triggerRun()">
             <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -1767,7 +2311,7 @@
         </div>
       </div>
 
-      <!-- TYPE FILTER PILLS DENGAN SLIDING INDICATOR -->
+      <!-- TYPE FILTER PILLS -->
       <div class="pills" id="typePills">
         <div class="pill-indicator" id="pillIndicator"></div>
         <div class="pill active" data-type="all" onclick="setTypeFilter('all', this)">
@@ -1795,14 +2339,55 @@
 
     <!-- TAB 2: ADD -->
     <section id="tab-add" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
+      <div class="card link-card" id="linkCard">
+        <div class="link-card-head">
+          <div class="link-card-icon">
             <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>Tempel Link MangaDex</span>
+          </div>
+          <div class="link-card-meta">
+            <div class="link-card-title">Tempel Link MangaDex</div>
+            <div class="link-card-sub">Tempel 1 atau banyak URL komik (pisahkan baris baru)</div>
+          </div>
+          <span class="link-count-pill" id="linkCountPill">0 link</span>
+        </div>
+
+        <div class="link-editor-box" id="linkEditorBox">
+          <div class="link-toolbar">
+            <div class="link-tool-group">
+              <button type="button" class="link-tool-btn paste" title="Tempel dari clipboard" onclick="pasteLinkInput()">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span>Paste</span>
+              </button>
+              <button type="button" class="link-tool-btn copy" title="Salin isi kolom" onclick="copyLinkInput()">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+              <button type="button" class="link-tool-btn select" title="Pilih semua teks" onclick="selectAllLinkInput()">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg>
+                <span>Select All</span>
+              </button>
+            </div>
+            <button type="button" class="link-tool-btn del" title="Hapus semua teks" onclick="clearLinkInput()">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Delete</span>
+            </button>
+          </div>
+          <textarea id="linkInput" placeholder="https://mangadex.org/title/..." oninput="updateLinkCounter()"></textarea>
+          <div class="resize-handle-bar" id="linkResizeBar" title="Tarik atas/bawah untuk atur tinggi kolom">
+            <div class="resize-grip">
+              <div class="resize-grip-lines">
+                <span></span>
+                <span></span>
+              </div>
+              <span id="linkHeightLabel">Tarik tinggi kolom (86px)</span>
+            </div>
+            <div class="resize-step-btns">
+              <button type="button" class="resize-step-btn" title="Kurangi tinggi" onclick="event.stopPropagation(); stepLinkHeight(-40)">−</button>
+              <button type="button" class="resize-step-btn" title="Tambah tinggi" onclick="event.stopPropagation(); stepLinkHeight(40)">+</button>
+            </div>
           </div>
         </div>
-        <textarea class="field-gap" id="linkInput" rows="3" placeholder="Tempel 1 atau banyak link https://mangadex.org/title/... (pisahkan dengan baris baru)"></textarea>
+
         <button type="button" class="btn-emerald" style="width:100%" id="btnAddLinks" onclick="addFromLinks()">
           <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Tambahkan ke Daftar</span>
@@ -1832,24 +2417,24 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <svg class="icon" style="color:#38bdf8" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span>Pengaturan Bot Watcher</span>
           </div>
         </div>
 
         <label style="font-size:0.78rem;font-weight:600;color:var(--text-soft);display:flex;align-items:center;gap:6px;margin-bottom:6px">
-          <svg class="icon icon-sm" style="color:var(--primary)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <svg class="icon icon-sm" style="color:#60a5fa" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span>Bahasa Chapter Target</span>
         </label>
         <div class="custom-select in-card field-gap" id="ddLang"></div>
 
         <label style="font-size:0.78rem;font-weight:600;color:var(--text-soft);display:flex;align-items:center;gap:6px;margin-bottom:6px">
-          <svg class="icon icon-sm" style="color:var(--primary)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg class="icon icon-sm" style="color:#fbbf24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span>Jadwal Eksekusi Bot</span>
         </label>
         <div class="custom-select in-card field-gap" id="ddInterval"></div>
         <div class="auth-hint" style="margin-bottom:6px">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <svg class="icon icon-sm" style="color:#38bdf8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>Cron-job.org tetap memicu bot tiap 10 menit. Interval ini disimpan di <b>watcher_config.json</b> dan dipakai bot untuk melewati pengecekan jika belum waktunya. Tidak bisa lebih cepat dari jadwal cron-job.org.</div>
         </div>
 
@@ -1916,6 +2501,52 @@
           </label>
         </div>
       </div>
+      
+      <!-- PEMELIHARAAN & CACHE -->
+      <div class="card cache-card">
+        <div class="card-header" style="margin-bottom:10px">
+          <div class="card-title">
+            <svg class="icon" style="color:#38bdf8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>Pemeliharaan &amp; Cache</span>
+          </div>
+          <span class="cache-pill" id="cacheStatusPill">Memuat...</span>
+        </div>
+
+        <div class="cache-metrics">
+          <div class="cache-metric-item">
+            <div class="cache-metric-val" id="cacheMetaRatio">0 / 0</div>
+            <div class="cache-metric-lbl">
+              <svg class="icon icon-xs" style="color:#38bdf8" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              <span>Metadata</span>
+            </div>
+          </div>
+          <div class="cache-metric-item">
+            <div class="cache-metric-val" id="cacheSeenTotal">0</div>
+            <div class="cache-metric-lbl">
+              <svg class="icon icon-xs" style="color:#34d399" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Riwayat Ch</span>
+            </div>
+          </div>
+          <div class="cache-metric-item">
+            <div class="cache-metric-val" id="cacheStateSize">0 KB</div>
+            <div class="cache-metric-lbl">
+              <svg class="icon icon-xs" style="color:#a78bfa" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Ukuran State</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-hint" style="margin-bottom:12px">
+          <svg class="icon icon-sm" style="color:#34d399" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>Menyegarkan <b>judul utama</b>, <b>cover HD</b>, dan <b>status komik</b> langsung dari MangaDex lalu menyimpannya ke GitHub. Riwayat chapter yang sudah dikirim ke Discord tetap aman.</div>
+        </div>
+
+        <button type="button" class="btn-amber" style="width:100%" id="btnResetCache" onclick="askResetMetaCache()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Reset &amp; Segarkan Cache Metadata</span>
+        </button>
+      </div>
+
     </section>
   </main>
 
@@ -1951,8 +2582,41 @@
   </div>
 
   <!-- DISCONNECT CONFIRMATION MODAL -->
+    <!-- RESET CACHE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="resetCacheModal" onclick="if(event.target===this)closeResetCacheModal()">
+    <div class="modal-card" id="resetCacheModalCard">
+      <div class="modal-head">
+        <div class="modal-warn-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem">Reset &amp; Segarkan Cache?</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Judul, cover HD, dan status akan diambil ulang dari MangaDex.</div>
+        </div>
+      </div>
+
+      <div class="modal-preview">
+        <div style="width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border-strong);display:grid;place-items:center;color:#38bdf8;flex-shrink:0">
+          <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div id="resetModalSummary" style="font-weight:700;font-size:0.85rem;line-height:1.3">0 komik akan disegarkan</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">Info chapter terakhir &amp; riwayat notifikasi Discord tetap aman.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn-ghost" id="btnCancelResetCache" onclick="closeResetCacheModal()">Batal</button>
+        <button type="button" class="btn-amber" id="btnConfirmResetCache" onclick="executeResetMetaCache()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Ya, Segarkan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="disconnectModal" onclick="if(event.target===this)closeDisconnectModal()">
-    <div class="modal-card">
+    <div class="modal-card" id="disconnectModalCard">
       <div class="modal-head">
         <div class="modal-danger-icon">
           <svg class="icon-lg" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
@@ -1974,8 +2638,8 @@
       </div>
 
       <div class="row">
-        <button type="button" class="btn-ghost" onclick="closeDisconnectModal()">Batal</button>
-        <button type="button" class="btn-rose" onclick="executeDisconnectAuth()">
+        <button type="button" class="btn-ghost" id="btnCancelDisconnect" onclick="closeDisconnectModal()">Batal</button>
+        <button type="button" class="btn-rose" id="btnConfirmDisconnect" onclick="executeDisconnectAuth()">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
           <span>Ya, Putuskan</span>
         </button>
@@ -2010,16 +2674,18 @@
     clock: '<svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     users: '<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     copy: '<svg class="icon icon-xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-    plus: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
-    sortAsc: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 17l3 3 3-3"/><path d="M6 18V4"/></svg>',
-    sortDesc: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 5h4"/><path d="M11 9h7"/><path d="M11 13h10"/><path d="M3 7l3-3 3 3"/><path d="M6 6v14"/></svg>',
-    book: '<svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-    layers: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    plus: '<svg class="icon icon-sm" style="color:#4ade80" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+    sortLatest: '<svg class="icon icon-sm" style="color:#38bdf8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    sortAsc: '<svg class="icon icon-sm" style="color:#c084fc" viewBox="0 0 24 24"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 17l3 3 3-3"/><path d="M6 18V4"/></svg>',
+    sortDesc: '<svg class="icon icon-sm" style="color:#f472b6" viewBox="0 0 24 24"><path d="M11 5h4"/><path d="M11 9h7"/><path d="M11 13h10"/><path d="M3 7l3-3 3 3"/><path d="M6 6v14"/></svg>',
+    book: '<svg class="icon icon-xs" style="color:#fbbf24" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    bookSm: '<svg class="icon icon-sm" style="color:#fbbf24" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    layers: '<svg class="icon icon-sm" style="color:#60a5fa" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     dotGreen: '<span style="width:8px;height:8px;border-radius:50%;background:#22ff88;box-shadow:0 0 6px #22ff88;display:inline-block"></span>',
     dotIndigo: '<span style="width:8px;height:8px;border-radius:50%;background:#38bdf8;box-shadow:0 0 6px #38bdf8;display:inline-block"></span>',
     dotAmber: '<span style="width:8px;height:8px;border-radius:50%;background:#fde047;box-shadow:0 0 6px #fde047;display:inline-block"></span>',
     dotRose: '<span style="width:8px;height:8px;border-radius:50%;background:#ff5c7c;box-shadow:0 0 6px #ff5c7c;display:inline-block"></span>',
-    checkCircle: '<svg class="icon icon-sm" style="color:#4ade80" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+    checkCircle: '<svg class="icon icon-sm" style="color:#34d399" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
   };
 
   const TAB_ORDER = ['list', 'add', 'settings'];
@@ -2028,6 +2694,7 @@
 
   let stateData = { meta: {}, seen: {} };
   let liveFeedMap = {};
+  let isLoadingData = false;
   let isSyncingFeed = false;
   let linksRaw = '';
   let configData = { lang: 'id', dailyHeartbeat: true, paused: false, intervalMinutes: 10 };
@@ -2037,12 +2704,14 @@
   let currentStatus = 'all';
   let viewMode = localStorage.getItem('view_mode') || 'list';
   let coverAnimEnabled = localStorage.getItem('cover_anim') !== '0';
+  let linkBoxHeight = Number(localStorage.getItem('link_box_h')) || 86;
   let pendingDeleteId = null;
   let searchDebounceTimer = null;
   let lastListSignature = '';
   let workflowPollTimer = null;
   let latestCompletedRun = null;
   let latestActiveRun = null;
+  let isManualChecking = false;
 
   function triggerSoftFade(el) {
     if (!el) return;
@@ -2056,7 +2725,7 @@
   function animateMangaCards(mode = 'filter-up') {
     const container = document.getElementById('mangaList');
     if (!container) return;
-    const classes = ['anim-slide-right', 'anim-slide-left', 'anim-filter-up', 'anim-sort'];
+    const classes = ['anim-slide-right', 'anim-slide-left', 'anim-filter-up', 'anim-sort', 'anim-disconnect-wipe'];
     container.classList.remove(...classes);
     void container.offsetWidth;
     const targetCls = 'anim-' + mode;
@@ -2064,7 +2733,7 @@
     clearTimeout(container._cardAnimTimer);
     container._cardAnimTimer = setTimeout(() => {
       container.classList.remove(...classes);
-    }, 700);
+    }, 750);
   }
 
   function pulseTrigger(containerId) {
@@ -2109,21 +2778,95 @@
     applyCoverAnimState(enabled, true);
   }
 
+  /* ---------- RESIZE BAR UNTUK KOLOM LINK ---------- */
+  function applyLinkHeight(px, save = true) {
+    const clamped = Math.max(64, Math.min(420, Math.round(px)));
+    linkBoxHeight = clamped;
+    const ta = document.getElementById('linkInput');
+    const lbl = document.getElementById('linkHeightLabel');
+    if (ta) ta.style.height = `${clamped}px`;
+    if (lbl) lbl.textContent = `Tarik tinggi kolom (${clamped}px)`;
+    if (save) localStorage.setItem('link_box_h', String(clamped));
+  }
+
+  function stepLinkHeight(delta) {
+    applyLinkHeight(linkBoxHeight + delta, true);
+  }
+
+  function initLinkResizeHandle() {
+    const bar = document.getElementById('linkResizeBar');
+    if (!bar) return;
+    applyLinkHeight(linkBoxHeight, false);
+
+    let dragging = false;
+    let startY = 0;
+    let startH = linkBoxHeight;
+
+    const onMove = (e) => {
+      if (!dragging) return;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      applyLinkHeight(startH + (clientY - startY), false);
+    };
+
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      bar.classList.remove('dragging');
+      localStorage.setItem('link_box_h', String(linkBoxHeight));
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onEnd);
+    };
+
+    const onStart = (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      startH = linkBoxHeight;
+      bar.classList.add('dragging');
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    };
+
+    bar.addEventListener('pointerdown', onStart);
+    bar.addEventListener('touchstart', onStart, { passive: true });
+  }
+
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
+  /* Pakai resolusi .512.jpg agar lebih tajam / HD (fallback ke .256.jpg dan langsung ke MangaDex) */
+  function getHdRawCover(rawUrl) {
+    if (!rawUrl) return '';
+    return rawUrl.replace(/\.(256|512)\.jpg(\?.*)?$/i, '.512.jpg$2');
+  }
+
   function proxyCover(rawUrl) {
     if (!rawUrl) return FALLBACK_COVER;
-    const clean = rawUrl.replace('.512.jpg', '.256.jpg').replace(/^https?:\/\//, '');
-    return `https://i0.wp.com/${clean}`;
+    const hd = getHdRawCover(rawUrl);
+    const clean = hd.replace(/^https?:\/\//, '');
+    return `https://i0.wp.com/${clean}?q=90`;
   }
 
   function handleImgErr(img) {
     const raw = img.dataset.raw;
-    if (raw && !img.dataset.triedDirect) {
-      img.dataset.triedDirect = '1';
-      img.src = raw.replace('.512.jpg', '.256.jpg');
+    if (!raw) {
+      img.onerror = null;
+      img.src = FALLBACK_COVER;
+      return;
+    }
+    if (!img.dataset.triedHdDirect) {
+      img.dataset.triedHdDirect = '1';
+      img.src = getHdRawCover(raw);
+      return;
+    }
+    if (!img.dataset.triedSmallDirect) {
+      img.dataset.triedSmallDirect = '1';
+      img.src = raw.replace(/\.(256|512)\.jpg(\?.*)?$/i, '.256.jpg$2');
       return;
     }
     img.onerror = null;
@@ -2205,6 +2948,86 @@
     };
   }
 
+  /* ---------- LINK INPUT TOOLBAR HELPERS ---------- */
+  function updateLinkCounter() {
+    const el = document.getElementById('linkInput');
+    const pill = document.getElementById('linkCountPill');
+    if (!el || !pill) return;
+    const ids = new Set();
+    for (const raw of el.value.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || /\/chapter\//i.test(line)) continue;
+      const id = line.match(UUID_RE)?.[0]?.toLowerCase();
+      if (id) ids.add(id);
+    }
+    const count = ids.size;
+    pill.textContent = `${count} link`;
+    pill.classList.toggle('has-links', count > 0);
+  }
+
+  async function pasteLinkInput() {
+    const el = document.getElementById('linkInput');
+    if (!el) return;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        toast('Clipboard kosong', 'err');
+        return;
+      }
+      const cur = el.value.trim();
+      el.value = cur ? `${cur}\n${text.trim()}` : text.trim();
+      updateLinkCounter();
+      el.focus();
+      toast('Link ditempel dari clipboard', 'ok');
+    } catch {
+      toast('Browser memblokir clipboard, tempel manual di kolom', 'err');
+    }
+  }
+
+  async function copyLinkInput() {
+    const el = document.getElementById('linkInput');
+    if (!el || !el.value.trim()) {
+      toast('Kolom link masih kosong', 'err');
+      return;
+    }
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(el.value);
+      copied = true;
+    } catch {
+      const prevType = inp.type;
+      inp.type = 'text';
+      inp.select();
+      try { copied = document.execCommand('copy'); } catch {}
+      inp.type = prevType;
+    }
+    toast(copied ? 'Isi kolom berhasil disalin!' : 'Gagal menyalin teks', copied ? 'ok' : 'err');
+  }
+
+  function selectAllLinkInput() {
+    const el = document.getElementById('linkInput');
+    if (!el || !el.value) {
+      toast('Kolom link masih kosong', 'err');
+      return;
+    }
+    el.focus();
+    el.select();
+    try { el.setSelectionRange(0, el.value.length); } catch {}
+    toast('Semua teks dipilih');
+  }
+
+  function clearLinkInput() {
+    const el = document.getElementById('linkInput');
+    if (!el || !el.value) {
+      toast('Kolom link sudah kosong', 'err');
+      return;
+    }
+    el.value = '';
+    updateLinkCounter();
+    el.focus();
+    toast('Isi kolom dihapus', 'ok');
+  }
+
   /* ---------- COPY LINK HANDLER ---------- */
   async function copyMangaLink(id, btn) {
     const tracked = parseTrackedIds().find(x => x.id === id);
@@ -2233,10 +3056,12 @@
         const origHtml = btn.innerHTML;
         btn.style.color = '#4ade80';
         btn.style.borderColor = 'rgba(74, 222, 128, 0.45)';
+        btn.style.background = 'rgba(16, 185, 129, 0.16)';
         btn.innerHTML = '<svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
         setTimeout(() => {
           btn.style.color = '';
           btn.style.borderColor = '';
+          btn.style.background = '';
           btn.innerHTML = origHtml;
         }, 1500);
       }
@@ -2248,17 +3073,16 @@
   /* ---------- RESILIENT MANGADEX API FETCH ---------- */
   async function mdApiFetch(pathAndQuery) {
     const targetUrl = `https://api.mangadex.org${pathAndQuery}`;
-    const candidates = [
-      targetUrl,
+    const proxies = [
       `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
       `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
       `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
     ];
 
     let lastErr = null;
-    for (const url of candidates) {
+    for (const url of proxies) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6500);
+      const timer = setTimeout(() => ctrl.abort(), 5500);
       try {
         const res = await fetch(url, { signal: ctrl.signal });
         clearTimeout(timer);
@@ -2266,7 +3090,8 @@
           lastErr = new Error(`HTTP ${res.status}`);
           continue;
         }
-        return await res.json();
+        const rawText = await res.text();
+        return JSON.parse(rawText);
       } catch (e) {
         clearTimeout(timer);
         lastErr = e;
@@ -2333,11 +3158,11 @@
 
   function initDropdowns() {
     buildCustomSelect('ddSort', [
-      { value: 'latest', label: 'Update Terbaru', short: 'Update Terbaru', icon: ICONS.clock },
+      { value: 'latest', label: 'Update Terbaru', short: 'Update Terbaru', icon: ICONS.sortLatest },
       { value: 'added_desc', label: 'Baru Ditambah', short: 'Baru Ditambah', icon: ICONS.plus },
       { value: 'title_asc', label: 'Judul A - Z', short: 'Judul A-Z', icon: ICONS.sortAsc },
       { value: 'title_desc', label: 'Judul Z - A', short: 'Judul Z-A', icon: ICONS.sortDesc },
-      { value: 'chapters_desc', label: 'Chapter Terbanyak', short: 'Terbanyak', icon: ICONS.book }
+      { value: 'chapters_desc', label: 'Chapter Terbanyak', short: 'Terbanyak', icon: ICONS.bookSm }
     ], currentSort, (val) => {
       currentSort = val;
       renderList();
@@ -2365,13 +3190,13 @@
     ], configData.lang || 'id', null);
 
     buildCustomSelect('ddInterval', [
-      { value: '10', label: 'Setiap 10 menit (default)', short: 'Setiap 10 menit', icon: ICONS.clock },
-      { value: '15', label: 'Setiap 15 menit', short: 'Setiap 15 menit', icon: ICONS.clock },
-      { value: '30', label: 'Setiap 30 menit', short: 'Setiap 30 menit', icon: ICONS.clock },
-      { value: '60', label: 'Setiap 1 jam', short: 'Setiap 1 jam', icon: ICONS.clock },
-      { value: '180', label: 'Setiap 3 jam', short: 'Setiap 3 jam', icon: ICONS.clock },
-      { value: '360', label: 'Setiap 6 jam', short: 'Setiap 6 jam', icon: ICONS.clock },
-      { value: '1440', label: 'Sekali sehari', short: 'Sekali sehari', icon: ICONS.clock }
+      { value: '10', label: 'Setiap 10 menit (default)', short: 'Setiap 10 menit', icon: ICONS.sortLatest },
+      { value: '15', label: 'Setiap 15 menit', short: 'Setiap 15 menit', icon: ICONS.sortLatest },
+      { value: '30', label: 'Setiap 30 menit', short: 'Setiap 30 menit', icon: ICONS.sortLatest },
+      { value: '60', label: 'Setiap 1 jam', short: 'Setiap 1 jam', icon: ICONS.sortLatest },
+      { value: '180', label: 'Setiap 3 jam', short: 'Setiap 3 jam', icon: ICONS.sortLatest },
+      { value: '360', label: 'Setiap 6 jam', short: 'Setiap 6 jam', icon: ICONS.sortLatest },
+      { value: '1440', label: 'Sekali sehari', short: 'Sekali sehari', icon: ICONS.sortLatest }
     ], String(configData.intervalMinutes || 10), null);
   }
 
@@ -2386,6 +3211,16 @@
       : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
   }
 
+  function triggerTokenPasteAnim() {
+    const wrap = document.getElementById('tokenInputWrap');
+    if (!wrap) return;
+    wrap.classList.remove('token-pasted');
+    void wrap.offsetWidth;
+    wrap.classList.add('token-pasted');
+    clearTimeout(wrap._pasteTimer);
+    wrap._pasteTimer = setTimeout(() => wrap.classList.remove('token-pasted'), 700);
+  }
+
   async function pasteToken() {
     try {
       const text = await navigator.clipboard.readText();
@@ -2394,9 +3229,46 @@
         return;
       }
       document.getElementById('cfgToken').value = text.trim();
+      triggerTokenPasteAnim();
       toast('Token ditempel dari clipboard', 'ok');
     } catch {
       toast('Browser memblokir akses clipboard, tempel manual di kolom', 'err');
+    }
+  }
+
+  async function copyToken() {
+    const inp = document.getElementById('cfgToken');
+    const val = (inp?.value || '').trim();
+    if (!val) {
+      toast('Kolom token masih kosong', 'err');
+      return;
+    }
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(val);
+      copied = true;
+    } catch {
+      const prevType = inp.type;
+      inp.type = 'text';
+      inp.select();
+      try { copied = document.execCommand('copy'); } catch {}
+      inp.type = prevType;
+    }
+    toast(copied ? 'Token disalin ke clipboard!' : 'Gagal menyalin token', copied ? 'ok' : 'err');
+  }
+
+  function setSaveAuthLoading(loading) {
+    const btn = document.getElementById('btnSaveAuth');
+    const icon = document.getElementById('saveAuthIcon');
+    const txt = document.getElementById('saveAuthText');
+    if (!btn || !icon || !txt) return;
+    btn.disabled = loading;
+    if (loading) {
+      icon.outerHTML = `<svg class="icon btn-spin-icon" id="saveAuthIcon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`;
+      txt.textContent = 'Menghubungkan...';
+    } else {
+      icon.outerHTML = `<svg class="icon" id="saveAuthIcon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+      txt.textContent = 'Simpan & Hubungkan';
     }
   }
 
@@ -2425,13 +3297,18 @@
     setAuthOpen(willOpen);
   }
 
-  function saveAuth() {
+  async function saveAuth() {
     localStorage.setItem('gh_owner', document.getElementById('cfgOwner').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('cfgRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('cfgToken').value.trim());
+    setSaveAuthLoading(true);
     setAuthOpen(false);
-    toast('Token GitHub tersimpan', 'ok');
-    loadAll();
+    isLoadingData = true;
+    lastListSignature = '';
+    renderList();
+    toast('Menghubungkan & memuat data...', 'ok');
+    await loadAll();
+    setSaveAuthLoading(false);
   }
 
   function updateTabIndicator(tabEl) {
@@ -2477,6 +3354,8 @@
 
     if (name === 'list') {
       requestAnimationFrame(() => updatePillIndicator(null, false));
+    } else if (name === 'add') {
+      requestAnimationFrame(() => applyLinkHeight(linkBoxHeight, false));
     }
   }
 
@@ -2542,7 +3421,6 @@
     });
   }
 
-  /* ---------- SEARCH ANTI-FLICKER ---------- */
   function onSearchInput() {
     const val = document.getElementById('filterInput').value;
     document.getElementById('btnClearSearch').classList.toggle('show', val.length > 0);
@@ -2607,7 +3485,7 @@
   function parseMdItem(m) {
     const a = m.attributes || {};
     const rel = m.relationships || [];
-    const title = a.title?.en || (a.altTitles || []).find(t => t.en)?.en || Object.values(a.title || {})[0] || m.id;
+    const title = a.title?.en || Object.values(a.title || {})[0] || (a.altTitles || []).find(t => t.en)?.en || m.id;
     const cov = rel.find(r => r.type === 'cover_art')?.attributes?.fileName;
     const genres = (a.tags || [])
       .filter(t => t.attributes?.group === 'genre')
@@ -2617,7 +3495,7 @@
 
     return {
       title,
-      cover: cov ? `https://uploads.mangadex.org/covers/${m.id}/${cov}.256.jpg` : null,
+      cover: cov ? `https://uploads.mangadex.org/covers/${m.id}/${cov}.512.jpg` : null,
       origLang: a.originalLanguage || 'other',
       status: a.status || null,
       genres,
@@ -2736,22 +3614,65 @@
       toast('Belum ada token yang tersimpan', 'err');
       return;
     }
+
+    const btnDisc = document.getElementById('btnDisconnectAuth');
+    const wrap = document.getElementById('tokenInputWrap');
+    if (btnDisc) {
+      btnDisc.classList.remove('btn-disconnect-pulse');
+      void btnDisc.offsetWidth;
+      btnDisc.classList.add('btn-disconnect-pulse');
+    }
+    if (wrap) {
+      wrap.classList.remove('token-wiping');
+      void wrap.offsetWidth;
+      wrap.classList.add('token-wiping');
+    }
+
     const curOwner = document.getElementById('cfgOwner').value.trim() || owner;
     const curRepo = document.getElementById('cfgRepo').value.trim() || repo;
     document.getElementById('discModalRepo').textContent = `${curOwner}/${curRepo}`;
-    document.getElementById('disconnectModal').classList.add('open');
+
+    const modalCard = document.getElementById('disconnectModalCard');
+    if (modalCard) modalCard.classList.remove('modal-disintegrating');
+    const btnConfirm = document.getElementById('btnConfirmDisconnect');
+    const btnCancel = document.getElementById('btnCancelDisconnect');
+    if (btnConfirm) btnConfirm.disabled = false;
+    if (btnCancel) btnCancel.disabled = false;
+
+    setTimeout(() => {
+      if (wrap) wrap.classList.remove('token-wiping');
+      document.getElementById('disconnectModal').classList.add('open');
+    }, 220);
   }
 
   function closeDisconnectModal() {
+    const modalCard = document.getElementById('disconnectModalCard');
+    if (modalCard) modalCard.classList.remove('modal-disintegrating');
     document.getElementById('disconnectModal').classList.remove('open');
   }
 
   function executeDisconnectAuth() {
-    closeDisconnectModal();
-    disconnectAuth();
+    const modalCard = document.getElementById('disconnectModalCard');
+    const btnConfirm = document.getElementById('btnConfirmDisconnect');
+    const btnCancel = document.getElementById('btnCancelDisconnect');
+    if (btnConfirm) btnConfirm.disabled = true;
+    if (btnCancel) btnCancel.disabled = true;
+    if (modalCard) {
+      modalCard.classList.remove('modal-disintegrating');
+      void modalCard.offsetWidth;
+      modalCard.classList.add('modal-disintegrating');
+    }
+    animateMangaCards('disconnect-wipe');
+
+    setTimeout(() => {
+      closeDisconnectModal();
+      disconnectAuth();
+    }, 340);
   }
 
   function disconnectAuth() {
+    clearInterval(workflowPollTimer);
+    setRunCheckState('idle');
     localStorage.removeItem('gh_token');
     document.getElementById('cfgToken').value = '';
     connState = 'offline';
@@ -2763,9 +3684,12 @@
     lastListSignature = '';
     refreshBotBadge();
     document.getElementById('statusBar').textContent = 'Masukkan token GitHub';
-    document.getElementById('lastRunInfo').textContent = '';
+    const infoEl = document.getElementById('lastRunInfo');
+    infoEl.className = '';
+    infoEl.textContent = '';
     updateStats();
     renderList();
+    animateMangaCards('filter-up');
     toast('Token dihapus dari perangkat', 'ok');
   }
 
@@ -2805,7 +3729,9 @@
 
   function updateWorkflowRunBanner(runObj) {
     if (!runObj) return;
+    const infoEl = document.getElementById('lastRunInfo');
     let st = runObj.status;
+    const isRunning = runObj.status === 'in_progress' || runObj.status === 'queued';
     if (runObj.status === 'completed') {
       st = runObj.conclusion === 'success' ? 'Sukses' : (runObj.conclusion || 'Selesai');
     } else if (runObj.status === 'in_progress') {
@@ -2814,8 +3740,16 @@
       st = 'Dalam antrean...';
     }
     const runTimeStr = formatWibTime(runObj.updated_at || runObj.created_at);
-    document.getElementById('lastRunInfo').textContent =
-      `Workflow Run #${runObj.run_number} • ${st}${runTimeStr ? ` (${runTimeStr})` : ''}`;
+    const labelText = `Workflow Run #${runObj.run_number} • ${st}${runTimeStr ? ` (${runTimeStr})` : ''}`;
+
+    if (isRunning) {
+      infoEl.classList.remove('is-done');
+      infoEl.classList.add('is-checking');
+      infoEl.innerHTML = `<span class="run-live-dot"></span><span>${esc(labelText)}</span>`;
+    } else {
+      infoEl.classList.remove('is-checking');
+      infoEl.textContent = labelText;
+    }
   }
 
   function updateStats() {
@@ -2832,6 +3766,48 @@
     document.getElementById('statKo').textContent = ko;
     document.getElementById('statZh').textContent = zh;
     document.getElementById('countBadge').textContent = list.length;
+    updateCacheStats();
+  }
+
+  function updateCacheStats() {
+    const ratioEl = document.getElementById('cacheMetaRatio');
+    const seenEl = document.getElementById('cacheSeenTotal');
+    const sizeEl = document.getElementById('cacheStateSize');
+    const pillEl = document.getElementById('cacheStatusPill');
+    if (!ratioEl || !seenEl || !sizeEl || !pillEl) return;
+
+    const tracked = parseTrackedIds();
+    const total = tracked.length;
+    const meta = stateData?.meta || {};
+    const cached = tracked.filter(x => Boolean(meta[x.id]?.title)).length;
+
+    let seenCount = 0;
+    Object.values(stateData?.seen || {}).forEach(arr => {
+      if (Array.isArray(arr)) seenCount += arr.length;
+    });
+
+    const bytes = new Blob([JSON.stringify(stateData || {})]).size;
+    const kb = (bytes / 1024).toFixed(1);
+
+    ratioEl.textContent = `${cached} / ${total}`;
+    seenEl.textContent = seenCount.toLocaleString('id-ID');
+    sizeEl.textContent = `${kb} KB`;
+
+    pillEl.className = 'cache-pill';
+    if (!getAuth().token) {
+      pillEl.textContent = 'Offline';
+    } else if (total === 0) {
+      pillEl.textContent = 'Daftar Kosong';
+    } else if (cached >= total) {
+      pillEl.classList.add('ok');
+      pillEl.textContent = 'Tersinkron';
+    } else if (cached > 0) {
+      pillEl.classList.add('warn');
+      pillEl.textContent = `${total - cached} Belum Lengkap`;
+    } else {
+      pillEl.classList.add('warn');
+      pillEl.textContent = 'Cache Kosong';
+    }
   }
 
   async function loadAll(manual = false) {
@@ -2847,6 +3823,10 @@
       refreshBotBadge();
       return;
     }
+
+    isLoadingData = true;
+    lastListSignature = '';
+    renderList();
 
     const rIcon = document.getElementById('refreshIcon');
     if (rIcon) rIcon.classList.add('spin');
@@ -2879,17 +3859,22 @@
       }
       updateStats();
 
+      isLoadingData = false;
       lastListSignature = '';
       renderList();
       animateMangaCards('filter-up');
       await hydrateMissingOnly(parseTrackedIds().map(x => x.id));
       if (manual) toast('Daftar & status diperbarui', 'ok');
     } catch (e) {
+      isLoadingData = false;
+      lastListSignature = '';
+      renderList();
       toast(e.message, 'err');
       document.getElementById('statusBar').textContent = 'Gagal terhubung';
       connState = 'error';
       refreshBotBadge();
     } finally {
+      isLoadingData = false;
       if (rIcon) rIcon.classList.remove('spin');
     }
   }
@@ -2908,7 +3893,42 @@
     return items;
   }
 
+  function renderSkeletonList() {
+    if (viewMode === 'grid') {
+      return Array.from({ length: 6 }, (_, i) => `
+        <div class="skeleton-grid-card" style="--i:${i}">
+          <div class="skeleton-grid-poster skel-bar"></div>
+          <div class="skeleton-grid-body">
+            <div class="skel-bar" style="height:14px;width:78%"></div>
+            <div class="skel-bar" style="height:11px;width:52%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+    return Array.from({ length: 4 }, (_, i) => `
+      <div class="skeleton-card" style="--i:${i}">
+        <div class="skeleton-cover skel-bar"></div>
+        <div class="skeleton-lines">
+          <div class="skel-bar" style="height:15px;width:72%"></div>
+          <div class="skel-bar" style="height:12px;width:44%"></div>
+          <div class="skel-bar" style="height:12px;width:58%"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
   function renderList(opts = {}) {
+    const container = document.getElementById('mangaList');
+    container.classList.remove('manga-grid', 'manga-list');
+    container.classList.add(viewMode === 'grid' ? 'manga-grid' : 'manga-list');
+
+    if (isLoadingData) {
+      container.style.display = '';
+      lastListSignature = '__loading__';
+      container.innerHTML = renderSkeletonList();
+      return;
+    }
+
     const rawList = parseTrackedIds();
     updateStats();
 
@@ -2967,7 +3987,6 @@
       return 0;
     });
 
-    /* Cegah DOM rebuild & kedipan jika hasil filter saat mengetik tidak berubah */
     const sig = [
       viewMode,
       targetLangUpper,
@@ -2983,10 +4002,6 @@
       return;
     }
     lastListSignature = sig;
-
-    const container = document.getElementById('mangaList');
-    container.classList.remove('manga-grid', 'manga-list');
-    container.classList.add(viewMode === 'grid' ? 'manga-grid' : 'manga-list');
 
     if (!filtered.length) {
       container.style.display = 'block';
@@ -3008,7 +4023,7 @@
       container.innerHTML = filtered.map((item, index) => {
         const m = stateData.meta?.[item.id] || {};
         const title = m.title || item.id;
-        const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+        const rawCover = getHdRawCover(m.cover || '');
         const coverSrc = proxyCover(rawCover);
         const type = getTypeInfo(m.origLang);
         const st = STATUS_MAP[m.status];
@@ -3102,7 +4117,7 @@
     container.innerHTML = filtered.map((item, index) => {
       const m = stateData.meta?.[item.id] || {};
       const title = m.title || item.id;
-      const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+      const rawCover = getHdRawCover(m.cover || '');
       const coverSrc = proxyCover(rawCover);
       const type = getTypeInfo(m.origLang);
       const st = STATUS_MAP[m.status];
@@ -3165,11 +4180,11 @@
           </div>
           <div class="actions">
             <a href="https://mangadex.org/title/${item.id}" target="_blank" rel="noopener" style="text-decoration:none">
-              <button type="button" class="icon-btn" title="Buka di MangaDex">
+              <button type="button" class="icon-btn link-btn" title="Buka di MangaDex">
                 <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </button>
             </a>
-            <button type="button" class="icon-btn" title="Salin Link MangaDex" onclick="copyMangaLink('${item.id}', this)">
+            <button type="button" class="icon-btn copy-btn" title="Salin Link MangaDex" onclick="copyMangaLink('${item.id}', this)">
               ${ICONS.copy}
             </button>
             <button type="button" class="icon-btn danger" title="Hapus dari daftar" onclick="askRemoveManga('${item.id}')">
@@ -3186,11 +4201,12 @@
     pendingDeleteId = id;
     const m = stateData.meta?.[id] || {};
     const type = getTypeInfo(m.origLang);
-    const rawCover = m.cover ? m.cover.replace('.512.jpg', '.256.jpg') : '';
+    const rawCover = getHdRawCover(m.cover || '');
 
     const coverEl = document.getElementById('delModalCover');
     coverEl.dataset.raw = rawCover;
-    delete coverEl.dataset.triedDirect;
+    delete coverEl.dataset.triedHdDirect;
+    delete coverEl.dataset.triedSmallDirect;
     coverEl.onerror = () => handleImgErr(coverEl);
     coverEl.src = proxyCover(rawCover);
 
@@ -3264,19 +4280,61 @@
     return cleanUrl;
   }
 
+  function setAddLinksBtnState(state, text = 'Tambahkan ke Daftar') {
+    const btn = document.getElementById('btnAddLinks');
+    if (!btn) return;
+    btn.classList.remove('is-saving', 'is-saved');
+    if (state === 'saving') {
+      btn.disabled = true;
+      btn.classList.add('is-saving');
+      btn.innerHTML = `<svg class="icon btn-spin-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>${esc(text)}</span>`;
+    } else if (state === 'saved') {
+      btn.disabled = true;
+      btn.classList.add('is-saved');
+      btn.innerHTML = `<svg class="icon check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>${esc(text)}</span>`;
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Tambahkan ke Daftar</span>`;
+    }
+  }
+
+  function triggerLinkBoxErrorAnim() {
+    const box = document.getElementById('linkEditorBox');
+    if (!box) return;
+    box.classList.remove('save-error-shake');
+    void box.offsetWidth;
+    box.classList.add('save-error-shake');
+    clearTimeout(box._errTimer);
+    box._errTimer = setTimeout(() => box.classList.remove('save-error-shake'), 480);
+  }
+
   async function addFromLinks() {
     const raw = document.getElementById('linkInput').value.trim();
-    if (!raw) return toast('Tempel link MangaDex terlebih dahulu', 'err');
+    if (!raw) {
+      triggerLinkBoxErrorAnim();
+      return toast('Tempel link MangaDex terlebih dahulu', 'err');
+    }
     const btn = document.getElementById('btnAddLinks');
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
+    const editorBox = document.getElementById('linkEditorBox');
+    const linkCard = document.getElementById('linkCard');
+    const linkPill = document.getElementById('linkCountPill');
+
+    clearTimeout(btn._resetTimer);
+    if (editorBox) editorBox.classList.add('is-saving');
+    if (linkCard) linkCard.classList.add('is-saving');
+    if (linkPill) linkPill.classList.add('is-saving');
+    setAddLinksBtnState('saving', 'Memproses link...');
 
     try {
       const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const addedUrls = [];
       const addedIds = [];
-      for (const l of lines) {
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
         if (/\/chapter\//i.test(l)) continue;
+        if (lines.length > 1) {
+          setAddLinksBtnState('saving', `Memproses (${i + 1}/${lines.length})...`);
+        }
         const id = l.match(UUID_RE)?.[0]?.toLowerCase();
         const res = await addSingleId(l);
         if (res && res !== 'exists') {
@@ -3285,20 +4343,62 @@
         }
       }
       if (!addedUrls.length) {
+        if (editorBox) editorBox.classList.remove('is-saving');
+        if (linkCard) linkCard.classList.remove('is-saving');
+        if (linkPill) linkPill.classList.remove('is-saving');
+        triggerLinkBoxErrorAnim();
+        setAddLinksBtnState('idle');
         toast('Link tidak valid atau sudah ada di daftar', 'err');
       } else {
+        setAddLinksBtnState('saving', `Menyimpan ${addedUrls.length} komik...`);
         const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
         const updated = linksRaw + prefix + addedUrls.join('\n') + '\n';
         await saveLinksFile(updated, `web: add ${addedUrls.length} manga`);
+
+        if (editorBox) {
+          editorBox.classList.remove('is-saving', 'save-success');
+          void editorBox.offsetWidth;
+          editorBox.classList.add('save-success');
+          clearTimeout(editorBox._okTimer);
+          editorBox._okTimer = setTimeout(() => editorBox.classList.remove('save-success'), 700);
+        }
+        if (linkCard) {
+          linkCard.classList.remove('is-saving', 'save-success-card');
+          void linkCard.offsetWidth;
+          linkCard.classList.add('save-success-card');
+          clearTimeout(linkCard._okTimer);
+          linkCard._okTimer = setTimeout(() => linkCard.classList.remove('save-success-card'), 800);
+        }
+        if (linkPill) linkPill.classList.remove('is-saving');
+
         document.getElementById('linkInput').value = '';
+        updateLinkCounter();
+
+        const badgeEl = document.getElementById('countBadge');
+        if (badgeEl) {
+          badgeEl.classList.remove('badge-pop');
+          void badgeEl.offsetWidth;
+          badgeEl.classList.add('badge-pop');
+        }
+        const statAll = document.getElementById('stat-all');
+        if (statAll) {
+          statAll.classList.remove('stat-pop');
+          void statAll.offsetWidth;
+          statAll.classList.add('stat-pop');
+        }
+
+        setAddLinksBtnState('saved', `Tersimpan! (+${addedUrls.length} Komik)`);
         toast(`${addedUrls.length} komik berhasil ditambahkan`, 'ok');
         hydrateMissingOnly(addedIds);
+        btn._resetTimer = setTimeout(() => setAddLinksBtnState('idle'), 1600);
       }
     } catch (e) {
+      if (editorBox) editorBox.classList.remove('is-saving');
+      if (linkCard) linkCard.classList.remove('is-saving');
+      if (linkPill) linkPill.classList.remove('is-saving');
+      triggerLinkBoxErrorAnim();
+      setAddLinksBtnState('idle');
       toast(e.message, 'err');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Tambahkan ke Daftar</span>`;
     }
   }
 
@@ -3332,7 +4432,7 @@
         const langs = m.attributes.availableTranslatedLanguages || [];
         const hasLang = langs.includes(targetLang);
         const isAdded = tracked.has(m.id);
-        const rawCov = parsed.cover || '';
+        const rawCov = getHdRawCover(parsed.cover || '');
 
         return `
           <div class="manga-card">
@@ -3420,7 +4520,261 @@
     }
   }
 
-  /* Pantau GitHub Actions sampai selesai agar jam "Cek terakhir" otomatis update */
+  function askResetMetaCache() {
+    if (!getAuth().token) {
+      toast('Token GitHub belum diisi', 'err');
+      return;
+    }
+    const total = parseTrackedIds().length;
+    if (total === 0) {
+      toast('Daftar komik masih kosong', 'err');
+      return;
+    }
+    document.getElementById('resetModalSummary').textContent = `${total} komik terdaftar akan disegarkan`;
+    const modalCard = document.getElementById('resetCacheModalCard');
+    if (modalCard) modalCard.classList.remove('modal-disintegrating');
+    document.getElementById('btnConfirmResetCache').disabled = false;
+    document.getElementById('btnCancelResetCache').disabled = false;
+    document.getElementById('resetCacheModal').classList.add('open');
+  }
+
+  function closeResetCacheModal() {
+    const modalCard = document.getElementById('resetCacheModalCard');
+    if (modalCard) modalCard.classList.remove('modal-disintegrating');
+    document.getElementById('resetCacheModal').classList.remove('open');
+  }
+
+  function executeResetMetaCache() {
+    const modalCard = document.getElementById('resetCacheModalCard');
+    document.getElementById('btnConfirmResetCache').disabled = true;
+    document.getElementById('btnCancelResetCache').disabled = true;
+    if (modalCard) {
+      modalCard.classList.remove('modal-disintegrating');
+      void modalCard.offsetWidth;
+      modalCard.classList.add('modal-disintegrating');
+    }
+    setTimeout(() => {
+      closeResetCacheModal();
+      resetMetaCache();
+    }, 260);
+  }
+
+  async function waitForActionsCacheSync(prevRunId, onProgress) {
+    for (let attempt = 1; attempt <= 22; attempt++) {
+      await new Promise(r => setTimeout(r, 4000));
+      try {
+        const runsRes = await ghApi('/actions/runs?per_page=3');
+        const runs = runsRes?.workflow_runs || [];
+        if (!runs.length) continue;
+        applyWorkflowRunsList(runs);
+        const newest = runs[0];
+        if (newest.id !== prevRunId) {
+          if (newest.status === 'queued') {
+            onProgress('Antrean GitHub Actions...');
+          } else if (newest.status === 'in_progress') {
+            onProgress('Bot mengambil data MangaDex...');
+          } else if (newest.status === 'completed') {
+            return true;
+          }
+        } else if (!prevRunId && newest.status === 'completed' && attempt >= 3) {
+          return true;
+        }
+      } catch {}
+    }
+    return false;
+  }
+
+  async function resetMetaCache() {
+    const btn = document.getElementById('btnResetCache');
+    if (!btn) return;
+    clearTimeout(btn._resetTimer);
+    btn.disabled = true;
+    btn.classList.remove('is-done');
+
+    const setBtnLabel = (spin, text) => {
+      btn.innerHTML = spin
+        ? `<svg class="icon icon-sm btn-spin-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>${esc(text)}</span>`
+        : `<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>${esc(text)}</span>`;
+    };
+
+    try {
+      setBtnLabel(true, 'Membaca state GitHub...');
+      const latest = await ghApi('/contents/watcher_state.json');
+      if (!latest) {
+        toast('File watcher_state.json belum ada di repo', 'err');
+        btn.disabled = false;
+        setBtnLabel(false, 'Reset & Segarkan Cache Metadata');
+        return;
+      }
+
+      const parsedState = JSON.parse(fromBase64(latest.content));
+      const oldMeta = parsedState.meta || {};
+      const ids = parseTrackedIds().map(x => x.id);
+      const updatedMeta = {};
+      const fetchedSet = new Set();
+
+      // Jalur 1: Coba ambil cepat lewat proxy browser (pecah per 15 ID)
+      for (let i = 0; i < ids.length; i += 15) {
+        const chunk = ids.slice(i, i + 15);
+        setBtnLabel(true, `Mengambil (${Math.min(i + chunk.length, ids.length)}/${ids.length})...`);
+        try {
+          const qs = new URLSearchParams();
+          chunk.forEach(id => qs.append('ids[]', id));
+          qs.append('includes[]', 'cover_art');
+          qs.append('limit', '100');
+          ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
+
+          const json = await mdApiFetch(`/manga?${qs}`);
+          for (const m of json.data || []) {
+            const prev = oldMeta[m.id] || {};
+            const live = liveFeedMap[m.id];
+            const latestCh = prev.latestCh !== undefined ? prev.latestCh : (live && !live.noneFound ? live.chNum : undefined);
+            const latestAt = prev.latestAt !== undefined ? prev.latestAt : (live && !live.noneFound ? live.publishAt : undefined);
+            const latestGroup = prev.latestGroup !== undefined ? prev.latestGroup : (live?.group || undefined);
+
+            updatedMeta[m.id] = {
+              ...parseMdItem(m),
+              ...(latestCh !== undefined ? { latestCh } : {}),
+              ...(latestAt !== undefined ? { latestAt } : {}),
+              ...(latestGroup !== undefined ? { latestGroup } : {}),
+              fetchedAt: 0
+            };
+            fetchedSet.add(m.id);
+          }
+        } catch {}
+      }
+
+      // Untuk ID yang gagal lewat proxy: reset metadata lama (fetchedAt: 0)
+      // tapi PERTAHANKAN latestCh, latestAt, latestGroup & seen agar bot tidak spam Discord
+      for (const id of ids) {
+        if (fetchedSet.has(id)) continue;
+        const prev = oldMeta[id] || {};
+        const live = liveFeedMap[id];
+        const latestCh = prev.latestCh !== undefined ? prev.latestCh : (live && !live.noneFound ? live.chNum : undefined);
+        const latestAt = prev.latestAt !== undefined ? prev.latestAt : (live && !live.noneFound ? live.publishAt : undefined);
+        const latestGroup = prev.latestGroup !== undefined ? prev.latestGroup : (live?.group || undefined);
+
+        updatedMeta[id] = {
+          ...(latestCh !== undefined ? { latestCh } : {}),
+          ...(latestAt !== undefined ? { latestAt } : {}),
+          ...(latestGroup !== undefined ? { latestGroup } : {}),
+          fetchedAt: 0
+        };
+      }
+
+      parsedState.meta = updatedMeta;
+      setBtnLabel(true, 'Menyimpan ke GitHub...');
+
+      await ghApi('/contents/watcher_state.json', {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: 'web: reset & refresh metadata cache',
+          content: toBase64(JSON.stringify(parsedState, null, 2)),
+          sha: latest.sha
+        })
+      });
+
+      stateData = parsedState;
+      lastListSignature = '';
+      updateStats();
+      renderList();
+
+      // Jalur 2: Jika proxy gagal sebagian/total, serahkan ke GitHub Actions (tanpa CORS)
+      if (fetchedSet.size < ids.length) {
+        setBtnLabel(true, 'Proxy sibuk • Memicu Bot GitHub...');
+        try {
+          const beforeRes = await ghApi('/actions/runs?per_page=1').catch(() => null);
+          const prevRunId = beforeRes?.workflow_runs?.[0]?.id || null;
+
+          await ghApi('/actions/workflows/watcher.yml/dispatches', {
+            method: 'POST',
+            body: JSON.stringify({ ref: 'main' })
+          });
+
+          toast('Proxy gangguan, menyegarkan otomatis lewat GitHub Actions...', 'ok');
+          const finished = await waitForActionsCacheSync(prevRunId, (msg) => setBtnLabel(true, msg));
+
+          if (finished) {
+            await loadAll(false);
+            btn.classList.add('is-done');
+            btn.innerHTML = `<svg class="icon icon-sm check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Cache Disegarkan via Bot!</span>`;
+            toast('Metadata seluruh komik berhasil disegarkan!', 'ok');
+          } else {
+            btn.classList.add('is-done');
+            btn.innerHTML = `<svg class="icon icon-sm check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Cache Direset (Bot Berjalan)</span>`;
+            toast('Cache direset, klik Refresh beberapa detik lagi jika belum muncul', 'ok');
+          }
+        } catch {
+          btn.classList.add('is-done');
+          btn.innerHTML = `<svg class="icon icon-sm check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Cache Direset (${fetchedSet.size}/${ids.length})</span>`;
+          toast('Cache direset & akan terisi otomatis saat jadwal bot berikutnya', 'ok');
+        }
+      } else {
+        btn.classList.add('is-done');
+        btn.innerHTML = `<svg class="icon icon-sm check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Cache Diperbarui (${fetchedSet.size}/${ids.length})</span>`;
+        toast(`Metadata ${fetchedSet.size}/${ids.length} komik diperbarui & disimpan!`, 'ok');
+      }
+
+      btn._resetTimer = setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove('is-done');
+        setBtnLabel(false, 'Reset & Segarkan Cache Metadata');
+      }, 2400);
+    } catch (e) {
+      btn.disabled = false;
+      btn.classList.remove('is-done');
+      setBtnLabel(false, 'Reset & Segarkan Cache Metadata');
+      toast(e.message, 'err');
+    }
+  }
+
+  function setRunCheckState(state, text = 'Cek Update Sekarang') {
+    const btn = document.getElementById('btnRun');
+    const card = document.getElementById('runControlCard');
+    const infoEl = document.getElementById('lastRunInfo');
+    if (!btn) return;
+
+    clearTimeout(btn._resetTimer);
+    btn.classList.remove('is-checking', 'is-done');
+    if (card) card.classList.remove('is-checking', 'is-done', 'save-error-shake');
+
+    if (state === 'checking') {
+      isManualChecking = true;
+      btn.disabled = true;
+      btn.classList.add('is-checking');
+      btn.innerHTML = `<svg class="icon radar-sweep-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-opacity="0.35"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><span>${esc(text)}</span>`;
+      if (card) card.classList.add('is-checking');
+    } else if (state === 'done') {
+      isManualChecking = false;
+      btn.disabled = true;
+      btn.classList.add('is-done');
+      btn.innerHTML = `<svg class="icon check-draw-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>${esc(text)}</span>`;
+      if (card) {
+        void card.offsetWidth;
+        card.classList.add('is-done');
+      }
+      if (infoEl) {
+        infoEl.classList.remove('is-checking');
+        infoEl.classList.add('is-done');
+        setTimeout(() => infoEl.classList.remove('is-done'), 1800);
+      }
+      btn._resetTimer = setTimeout(() => setRunCheckState('idle'), 1800);
+    } else if (state === 'error') {
+      isManualChecking = false;
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Cek Update Sekarang</span>`;
+      if (card) {
+        void card.offsetWidth;
+        card.classList.add('save-error-shake');
+        setTimeout(() => card.classList.remove('save-error-shake'), 480);
+      }
+    } else {
+      isManualChecking = false;
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Cek Update Sekarang</span>`;
+    }
+  }
+
   function startWorkflowAutoSync(prevRunId) {
     clearInterval(workflowPollTimer);
     let attempts = 0;
@@ -3432,11 +4786,19 @@
         if (runs.length) {
           applyWorkflowRunsList(runs);
           const newest = runs[0];
+          if (isManualChecking && newest.id !== prevRunId) {
+            if (newest.status === 'queued') {
+              setRunCheckState('checking', 'Dalam Antrean...');
+            } else if (newest.status === 'in_progress') {
+              setRunCheckState('checking', 'Mengecek Update...');
+            }
+          }
           const isNewFinished = newest.id !== prevRunId && newest.status === 'completed';
           const isFallbackFinished = !prevRunId && newest.status === 'completed' && attempts >= 3;
           if (isNewFinished || isFallbackFinished) {
             clearInterval(workflowPollTimer);
             await loadAll(false);
+            setRunCheckState('done', 'Pengecekan Selesai!');
             toast('Pengecekan selesai & waktu diperbarui', 'ok');
             return;
           }
@@ -3444,14 +4806,14 @@
       } catch {}
       if (attempts >= 20) {
         clearInterval(workflowPollTimer);
+        if (isManualChecking) setRunCheckState('idle');
       }
     }, 4000);
   }
 
   async function triggerRun() {
-    const btn = document.getElementById('btnRun');
-    btn.disabled = true;
-    btn.textContent = 'Memicu Workflow...';
+    const infoEl = document.getElementById('lastRunInfo');
+    setRunCheckState('checking', 'Memicu Workflow...');
     try {
       const beforeRes = await ghApi('/actions/runs?per_page=1').catch(() => null);
       const prevRunId = beforeRes?.workflow_runs?.[0]?.id || null;
@@ -3460,20 +4822,18 @@
         method: 'POST',
         body: JSON.stringify({ ref: 'main' })
       });
-      document.getElementById('lastRunInfo').textContent = 'Workflow dipicu • Menunggu GitHub Actions selesai...';
+      setRunCheckState('checking', 'Mengecek Update...');
+      infoEl.classList.remove('is-done');
+      infoEl.classList.add('is-checking');
+      infoEl.innerHTML = `<span class="run-live-dot"></span><span>Workflow dipicu • Menunggu GitHub Actions selesai...</span>`;
       toast('Watcher dijalankan, menyinkronkan otomatis...', 'ok');
       startWorkflowAutoSync(prevRunId);
     } catch (e) {
+      setRunCheckState('error');
       toast(e.message, 'err');
-    } finally {
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Cek Update Sekarang</span>`;
-      }, 4000);
     }
   }
 
-  /* ---------- EFEK BLING SAAT KARTU / COVER / JUDUL DISENTUH ---------- */
   document.addEventListener('touchstart', (e) => {
     if (!coverAnimEnabled) return;
     if (e.target.closest('button')) return;
@@ -3491,6 +4851,7 @@
   }, { passive: true });
 
   applyCoverAnimState(coverAnimEnabled, false);
+  initLinkResizeHandle();
   initDropdowns();
   updateTabIndicator(document.querySelector('.tab.active'));
   updatePillIndicator(document.querySelector('.pill.active'), false);
