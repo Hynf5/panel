@@ -1642,6 +1642,12 @@
     }
     .uploader-chip svg { color: var(--primary); }
     .actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    /* sembunyikan tombol Copy / Hapus pada mode grid & list (Settings) */
+    body.hide-copy-btn .grid-top-actions .grid-mini-btn:not(.del),
+    body.hide-copy-btn .actions .copy-btn { display: none !important; }
+    body.hide-del-btn .grid-top-actions .grid-mini-btn.del,
+    body.hide-del-btn .actions .icon-btn.danger { display: none !important; }
+    body.hide-copy-btn.hide-del-btn .grid-top-actions { display: none !important; }
 
     /* GRID VIEW */
     .manga-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -1887,6 +1893,15 @@
     }
     .switch-icon.warn { color: var(--amber); }
     .switch-icon.violet { color: #a78bfa; }
+    .switch-icon.rose { color: #fb7185; }
+    /* ikon bercahaya (hanya glyph ikon, kotaknya tetap polos) */
+    .switch-icon.glow { --gl: 96, 165, 250; }
+    .switch-icon.glow .icon {
+      filter: drop-shadow(0 0 3px rgba(var(--gl), 0.95)) drop-shadow(0 0 7px rgba(var(--gl), 0.55));
+    }
+    .switch-icon.glow.warn { --gl: 245, 158, 11; }
+    .switch-icon.glow.violet { --gl: 167, 139, 250; }
+    .switch-icon.glow.rose { --gl: 251, 113, 133; }
     .switch-title { font-size: 0.87rem; font-weight: 600; color: var(--text); }
     .switch-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
@@ -2176,6 +2191,27 @@
 @keyframes tlIn{from{opacity:0;transform:translateY(3px)}}
 .tl.ok{color:#3fb950}.tl.err{color:#ff7b72}.tl.dim{color:#6e7681}.tl.warn{color:#e3b341}.tl.info{color:#58a6ff}
 .tl.banner{color:#58a6ff;line-height:1.15;font-size:.85em;white-space:pre}
+.tl.bn{white-space:normal;margin:2px 0 8px}
+.bn-box{position:relative;overflow:hidden;padding:12px 13px 11px;border-radius:14px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(124,58,237,.14) 60%,rgba(16,185,129,.1));border:1px solid rgba(96,165,250,.32);box-shadow:0 0 22px rgba(59,130,246,.12),inset 0 1px 0 rgba(255,255,255,.05)}
+.bn-box::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);animation:bnSheen 5s ease-in-out infinite}
+@keyframes bnSheen{0%,55%{left:-45%}100%{left:120%}}
+.bn-top{display:flex;align-items:center;gap:7px;font-size:.62em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6e7681;transition:color .3s ease}
+.bn-top i{width:7px;height:7px;border-radius:50%;background:#6e7681;display:inline-block;transition:background .3s ease,box-shadow .3s ease}
+.bn-box[data-st="on"] .bn-top{color:#7ee787}
+.bn-box[data-st="on"] .bn-top i{background:#34d399;box-shadow:0 0 8px #34d399}
+.bn-box[data-st="wait"] .bn-top,.bn-box[data-st="paused"] .bn-top{color:#fcd34d}
+.bn-box[data-st="wait"] .bn-top i,.bn-box[data-st="paused"] .bn-top i{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.bn-box[data-st="wait"] .bn-top i{animation:termBlink .8s infinite}
+.bn-box[data-st="error"] .bn-top{color:#ff7b72}
+.bn-box[data-st="error"] .bn-top i{background:#ff7b72;box-shadow:0 0 8px #ff7b72}
+.bn-logo{margin-top:6px;font-size:1.32em;font-weight:800;letter-spacing:.04em;line-height:1.15;background:linear-gradient(90deg,#93c5fd,#c4b5fd 55%,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bn-sub{margin-top:3px;font-size:.78em;color:#8b949e}
+.bn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bn-tag{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 9px;border-radius:99px;font-size:.74em;background:rgba(8,13,24,.55);border:1px solid rgba(148,163,184,.22);color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn-tag.ok{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(16,185,129,.1)}
+.bn-tag.bad{color:#fcd34d;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1)}
+.bn-tag.repo{color:#79c0ff;border-color:rgba(88,166,255,.35)}
+@media (prefers-reduced-motion:reduce){.bn-box::after{animation:none}}
 .tl.lnk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .tl.code{border-left:2px solid rgba(88,166,255,.35);padding-left:8px;margin:2px 0}
 .tl .pr{color:#3fb950;font-weight:700}.tl .pa{color:#58a6ff}.tl .cm{color:#f0f6fc}
@@ -2264,6 +2300,7 @@
 .term-tools button{width:34px;height:26px;padding:0;border-radius:8px;background:rgba(148,163,184,.08);border:1px solid var(--border-strong);color:#94a3b8}
 .term-tools button .ti{width:15px;height:15px}
 .term-tools button.on{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.14)}
+.term-tools button.clr{color:#fda4af;border-color:rgba(244,63,94,.32);background:rgba(244,63,94,.1)}
 .term-fsl{display:inline-block;font-size:.64rem;font-weight:600;color:var(--muted)}
 .term-fsl.pop{animation:statBounce .34s var(--ease-spring)}
 
@@ -2426,9 +2463,9 @@
     .nf-item {
       position: relative;
       display: flex;
-      gap: 11px;
+      gap: 12px;
       align-items: flex-start;
-      padding: 10px 10px 10px 12px;
+      padding: 10px 9px 10px 13px;
       border-radius: var(--radius-md);
       background: var(--bg);
       border: 1px solid var(--border);
@@ -2450,17 +2487,31 @@
       background: #fbbf24;
       box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
     }
-    .nf-cover {
-      width: 46px;
-      height: 64px;
-      border-radius: 8px;
-      object-fit: cover;
+    .nf-cover-wrap {
+      position: relative;
+      width: 58px;
+      min-height: 66px;
+      align-self: stretch;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden;
       background: var(--surface-3);
       border: 1px solid var(--border);
-      flex-shrink: 0;
     }
-    .nf-body { flex: 1; min-width: 0; }
-    .nf-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .nf-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .nf-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .nf-row1 { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px 8px; margin: 0; min-width: 0; }
+    .nf-row1 .nf-type { flex-shrink: 0; }
+    .nf-row1 .nf-meta { flex: 0 1 auto; min-width: 0; }
+    .nf-chs { align-items: center; }
+    .nf-chs .nf-time { margin-left: 2px; }
     .nf-type {
       display: inline-flex;
       align-items: center;
@@ -2478,7 +2529,7 @@
     .nf-type.t-ko { background: rgba(163, 113, 247, 0.16); color: #c4a0fa; }
     .nf-type.t-zh { background: rgba(227, 179, 65, 0.16); color: #ecc664; }
     .nf-type img { width: 13px; height: 13px; border-radius: 50%; object-fit: cover; }
-    .nf-time { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+    .nf-time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
     .nf-name {
       font-size: 0.88rem;
       font-weight: 700;
@@ -2489,7 +2540,7 @@
       overflow: hidden;
       word-break: break-word;
     }
-    .nf-chs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .nf-chs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
     .nf-ch {
       display: inline-flex;
       align-items: center;
@@ -2505,8 +2556,11 @@
     }
     .nf-ch:active { background: rgba(59, 130, 246, 0.26); }
     .nf-more { font-size: 0.7rem; color: var(--muted); align-self: center; }
-    .nf-meta { margin-top: 6px; font-size: 0.68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    button.icon-btn.nf-check { flex-shrink: 0; width: 32px; height: 32px; }
+    .nf-meta { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 0.7rem; color: var(--text-soft); min-width: 0; }
+    .nf-meta .icon { color: #60a5fa; }
+    .nf-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    button.icon-btn.nf-check { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; }
+    button.icon-btn.nf-check .icon { width: 14px; height: 14px; }
     .nf-item.unread button.icon-btn.nf-check {
       color: #34d399;
       background: var(--emerald-soft);
@@ -2515,9 +2569,50 @@
     .nf-empty { text-align: center; padding: 26px 12px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
     .nf-empty .icon { width: 30px; height: 30px; margin-bottom: 8px; color: var(--text-soft); opacity: 0.7; }
     .nf-empty b { display: block; color: var(--text-soft); font-size: 0.88rem; margin-bottom: 2px; }
+    .nf-side { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .nf-item.unread button.icon-btn.nf-del, button.icon-btn.nf-del {
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+    button.icon-btn.nf-del:hover, button.icon-btn.nf-del:active {
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+    }
+    .nf-clear-row { display: flex; gap: 8px; margin-top: 12px; }
+    .nf-clear-row button { flex: 1; white-space: nowrap; }
+    .nf-item.removing { animation: nfOut 0.25s ease forwards; }
+    .nf-list.quiet .nf-item { animation: none; }
+    /* animasi tandai dibaca / belum dibaca */
+    .nf-item { transition: background 0.3s ease, border-color 0.3s ease; }
+    .nf-item.flash-read { background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), var(--bg) 75%); border-color: rgba(52, 211, 153, 0.55); }
+    .nf-item.flash-unread { background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), var(--bg) 75%); border-color: rgba(251, 191, 36, 0.6); }
+    .nf-item.flash-read .nf-check:not(.nf-del), .nf-item.flash-unread .nf-check:not(.nf-del) { animation: nfIconOut 0.26s ease forwards; }
+    .nf-item.leaving {
+      animation: none;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(26px) scale(0.97);
+      max-height: 0 !important;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-bottom: -8px;
+      border-width: 0;
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-out-expo), max-height 0.3s ease 0.06s, padding 0.3s ease 0.06s, margin 0.3s ease 0.06s, border-width 0.3s ease;
+    }
+    .nf-item.just-unread { animation: nfJustUnread 0.7s ease both; }
+    .nf-item.just-read { animation: nfJustRead 0.6s ease both; }
+    .nf-item.just-unread button.nf-check:not(.nf-del) .icon,
+    .nf-item.just-read button.nf-check:not(.nf-del) .icon { animation: nfIconPop 0.5s var(--ease-spring) both; }
+    @keyframes nfIconOut { to { transform: scale(0.55) rotate(-14deg); opacity: 0.2; } }
+    @keyframes nfIconPop { 0% { transform: scale(0.3) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.3) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+    @keyframes nfJustUnread { 0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); } 100% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); } }
+    @keyframes nfJustRead { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); } 100% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); } }
+    @keyframes nfOut { to { opacity: 0; transform: translateX(14px) scale(0.97); } }
     .nf-foot { margin-top: 12px; font-size: 0.68rem; color: var(--muted); text-align: center; line-height: 1.5; }
     @media (prefers-reduced-motion: reduce) {
       button.icon-btn.nf-btn.has-new .icon, .nf-item, .nf-btn.has-new .nf-badge { animation: none; }
+      .nf-item.leaving, .nf-item.flash-read .nf-check, .nf-item.flash-unread .nf-check, .nf-item.just-read .icon, .nf-item.just-unread .icon { animation: none !important; transition: none; }
     }
     /* sedikit merapatkan header supaya muat tombol lonceng (judul tetap utuh di HP) */
     @media (max-width: 430px) {
@@ -2658,12 +2753,22 @@
           <button type="button" id="nfSegAll" onclick="nfSetFilter('all')">Semua <b id="nfCntAll">0</b></button>
         </div>
         <button type="button" class="btn-ghost btn-sm" id="nfReadAll" onclick="nfMarkAll()">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
           <span>Tandai semua</span>
         </button>
       </div>
       <div class="nf-list" id="nfList"></div>
-      <div class="nf-foot">Update dicatat bot di GitHub, jadi tetap muncul di sini walau web sempat ditutup atau Discord nggak dibuka.</div>
+      <div class="nf-clear-row">
+        <button type="button" class="btn-ghost btn-sm" id="nfDelRead" onclick="nfClearRead()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Hapus yang dibaca</span>
+        </button>
+        <button type="button" class="btn-rose btn-sm" id="nfDelAll" onclick="nfClearAll()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          <span>Hapus semua</span>
+        </button>
+      </div>
+      <div class="nf-foot">Update dicatat bot di GitHub, jadi tetap muncul di sini walau web sempat ditutup atau Discord nggak dibuka. Menghapus notifikasi juga menghapusnya dari <b>watcher_updates.json</b> di repo (berlaku di semua perangkat).</div>
     </section>
   </div>
 
@@ -2891,7 +2996,7 @@
 
         <div class="switch-row">
           <div class="switch-left">
-            <div class="switch-icon">
+            <div class="switch-icon glow">
               <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             </div>
             <div>
@@ -2907,7 +3012,7 @@
 
         <div class="switch-row">
           <div class="switch-left">
-            <div class="switch-icon warn">
+            <div class="switch-icon warn glow">
               <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
             </div>
             <div>
@@ -2936,9 +3041,9 @@
           </div>
         </div>
 
-        <div class="switch-row no-bottom-gap">
+        <div class="switch-row">
           <div class="switch-left">
-            <div class="switch-icon violet">
+            <div class="switch-icon violet glow">
               <svg class="icon" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
             </div>
             <div>
@@ -2948,6 +3053,38 @@
           </div>
           <label class="toggle">
             <input type="checkbox" id="setCoverAnim" checked onchange="toggleCoverAnim(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-left">
+            <div class="switch-icon violet glow">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </div>
+            <div>
+              <div class="switch-title">Sembunyikan Tombol Copy</div>
+              <div class="switch-desc">Sembunyikan tombol salin link di kartu komik (mode grid &amp; list)</div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="setHideCopy" onchange="toggleHideBtn('copy', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row no-bottom-gap">
+          <div class="switch-left">
+            <div class="switch-icon rose glow">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <div>
+              <div class="switch-title">Sembunyikan Tombol Hapus</div>
+              <div class="switch-desc">Sembunyikan tombol hapus di kartu komik (mode grid &amp; list) biar nggak kepencet</div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="setHideDel" onchange="toggleHideBtn('del', this.checked)" />
             <span class="slider"></span>
           </label>
         </div>
@@ -3041,6 +3178,9 @@
         </button>
         <button type="button" id="termKeysBtn" data-tipid="t:keys" onclick="termToggleKeys()" aria-label="Panel tombol">
           <svg class="ti" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+        <button type="button" class="clr" data-tipid="t:clear" onclick="termClearScreen()" aria-label="Bersihkan layar">
+          <svg class="ti" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
         </button>
       </div>
       <span class="term-fsl" id="termFsl">13px</span>
@@ -3142,6 +3282,38 @@
         <button type="button" class="btn-rose" id="btnConfirmDisconnect" onclick="executeDisconnectAuth()">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
           <span>Ya, Putuskan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFIKASI: KONFIRMASI HAPUS -->
+  <div class="modal-backdrop" id="nfConfirmModal" onclick="if(event.target===this)nfConfirmClose()">
+    <div class="modal-card" id="nfConfirmCard">
+      <div class="modal-head">
+        <div class="modal-danger-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </div>
+        <div>
+          <div id="nfConfirmTitle" style="font-weight:700;font-size:0.95rem"></div>
+          <div id="nfConfirmDesc" style="font-size:0.75rem;color:var(--muted)"></div>
+        </div>
+      </div>
+      <div class="modal-preview">
+        <img id="nfConfirmCover" src="" alt="" referrerpolicy="no-referrer" style="display:none" />
+        <div id="nfConfirmIcon" style="width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border-strong);display:grid;place-items:center;color:#60a5fa;flex-shrink:0">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div style="min-width:0;flex:1">
+          <div id="nfConfirmSum" style="font-weight:700;font-size:0.85rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"></div>
+          <div id="nfConfirmMeta" style="font-size:0.72rem;color:var(--muted);margin-top:3px"></div>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-ghost" onclick="nfConfirmClose()">Batal</button>
+        <button type="button" class="btn-rose" onclick="nfConfirmRun()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Ya, Hapus</span>
         </button>
       </div>
     </div>
@@ -3277,6 +3449,25 @@
 
   function toggleCoverAnim(enabled) {
     applyCoverAnimState(enabled, true);
+  }
+
+  /* ---------- SEMBUNYIKAN TOMBOL COPY / HAPUS (GRID & LIST) ---------- */
+  const HIDE_BTN = {
+    copy: { key: 'hide_copy_btn', cls: 'hide-copy-btn', el: 'setHideCopy', label: 'Tombol Copy' },
+    del:  { key: 'hide_del_btn',  cls: 'hide-del-btn',  el: 'setHideDel',  label: 'Tombol Hapus' }
+  };
+  function applyHideBtnState(kind, hidden, showToast = false) {
+    const c = HIDE_BTN[kind];
+    if (!c) return;
+    hidden = Boolean(hidden);
+    try { localStorage.setItem(c.key, hidden ? '1' : '0'); } catch {}
+    document.body.classList.toggle(c.cls, hidden);
+    const t = document.getElementById(c.el);
+    if (t) t.checked = hidden;
+    if (showToast) toast(hidden ? `${c.label} disembunyikan` : `${c.label} ditampilkan`, 'ok');
+  }
+  function toggleHideBtn(kind, hidden) {
+    applyHideBtnState(kind, hidden, true);
   }
 
   /* ---------- RESIZE BAR UNTUK KOLOM LINK ---------- */
@@ -3581,25 +3772,49 @@
       `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
     ];
 
-    let lastErr = null;
-    for (const url of proxies) {
+    const attempt = async (url) => {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5500);
+      const timer = setTimeout(() => ctrl.abort(), 7000);
       try {
         const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = JSON.parse(await res.text());
+        if (!json || typeof json !== 'object' || !('result' in json)) throw new Error('Respons proxy tidak valid');
+        return json;
+      } finally {
         clearTimeout(timer);
-        if (!res.ok) {
-          lastErr = new Error(`HTTP ${res.status}`);
-          continue;
-        }
-        const rawText = await res.text();
-        return JSON.parse(rawText);
-      } catch (e) {
-        clearTimeout(timer);
-        lastErr = e;
       }
-    }
-    throw lastErr || new Error('Gagal terhubung ke MangaDex API');
+    };
+
+    // Proxy dicoba bergantian dengan jeda 1,5 dtk (atau langsung lanjut kalau yang sebelumnya gagal).
+    // Yang pertama berhasil langsung dipakai, jadi lebih cepat & lebih sering berhasil.
+    return new Promise((resolve, reject) => {
+      let settled = false, started = 0, failed = 0, lastErr = null;
+      const timers = [];
+      const startNext = () => {
+        if (settled || started >= proxies.length) return;
+        const url = proxies[started++];
+        attempt(url).then(json => {
+          if (settled) return;
+          settled = true;
+          timers.forEach(clearTimeout);
+          resolve(json);
+        }).catch(e => {
+          lastErr = e;
+          failed++;
+          if (settled) return;
+          if (failed >= proxies.length) {
+            settled = true;
+            timers.forEach(clearTimeout);
+            reject(lastErr || new Error('Gagal terhubung ke MangaDex API'));
+          } else {
+            startNext();
+          }
+        });
+        if (started < proxies.length) timers.push(setTimeout(startNext, 1500));
+      };
+      startNext();
+    });
   }
 
   /* ---------- CUSTOM DROPDOWN COMPONENT ---------- */
@@ -3803,6 +4018,7 @@
     localStorage.setItem('gh_owner', document.getElementById('cfgOwner').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('cfgRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('cfgToken').value.trim());
+    if (typeof termBannerSync === 'function') termBannerSync();
     setSaveAuthLoading(true);
     setAuthOpen(false);
     isLoadingData = true;
@@ -4079,7 +4295,7 @@
       } catch {}
     });
 
-    isSyncingFeed = false;
+    isSyncingFeed = silentSyncRunning;
     updateStats();
     renderList();
   }
@@ -4109,6 +4325,7 @@
     txt.textContent = label;
     if (chip) chip.className = 'auth-state' + chipCls;
     if (chipTxt) chipTxt.textContent = chipLabel;
+    if (typeof termBannerSync === 'function') termBannerSync();
   }
 
   function askDisconnectAuth() {
@@ -4734,11 +4951,7 @@
     btn.textContent = 'Menghapus...';
 
     try {
-      const kept = linksRaw.split(/\r?\n/).filter(line => {
-        const found = line.trim().match(UUID_RE)?.[0]?.toLowerCase();
-        return found !== targetId;
-      });
-      await saveLinksFile(kept.join('\n'), `web: remove ${targetId.slice(0, 8)}`);
+      await removeMangaCommitted([targetId], 'web');
       closeConfirmModal();
       animateMangaCards('filter-up');
       toast('Komik berhasil dihapus dari daftar', 'ok');
@@ -4748,6 +4961,356 @@
       btn.disabled = false;
       btn.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Ya, Hapus</span>`;
     }
+  }
+
+
+  /* ---------- COMMIT ATOMIK (1 commit untuk banyak file) + SNAPSHOT METADATA ---------- */
+  let ghBranchCache = null;
+  async function ghDefaultBranch() {
+    if (ghBranchCache) return ghBranchCache;
+    const info = await ghApi('');
+    ghBranchCache = info?.default_branch || 'main';
+    return ghBranchCache;
+  }
+
+  async function ghReadText(path) {
+    const res = await ghApi('/contents/' + path);
+    if (!res) return null;
+    if (!res.content) throw new Error(`${path} terlalu besar untuk dibaca lewat API`);
+    return fromBase64(res.content);
+  }
+
+  async function ghPutFile(path, content, message) {
+    const cur = await ghApi('/contents/' + path);
+    await ghApi('/contents/' + path, {
+      method: 'PUT',
+      body: JSON.stringify({ message, content: toBase64(content), ...(cur?.sha ? { sha: cur.sha } : {}) })
+    });
+  }
+
+  /* build() dipanggil ulang tiap percobaan supaya selalu pakai isi terbaru dari repo.
+     Mengembalikan { files: [{path, content}], ... }. Kalau files kosong = tidak ada yang perlu di-commit. */
+  async function commitRepoFiles(build, message) {
+    let built = null;
+    try {
+      const branch = await ghDefaultBranch();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        built = await build();
+        if (!built.files.length) return built;
+
+        const ref = await ghApi(`/git/ref/heads/${branch}`);
+        const headSha = ref?.object?.sha;
+        if (!headSha) throw new Error('Branch repo tidak ditemukan');
+        const headCommit = await ghApi(`/git/commits/${headSha}`);
+        const tree = await ghApi('/git/trees', {
+          method: 'POST',
+          body: JSON.stringify({
+            base_tree: headCommit.tree.sha,
+            tree: built.files.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.content }))
+          })
+        });
+        const commit = await ghApi('/git/commits', {
+          method: 'POST',
+          body: JSON.stringify({ message, tree: tree.sha, parents: [headSha] })
+        });
+        try {
+          await ghApi(`/git/refs/heads/${branch}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ sha: commit.sha, force: false })
+          });
+          return built;
+        } catch (e) {
+          // branch keburu berubah (mis. bot baru commit) -> ulangi dengan data terbaru
+          await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+        }
+      }
+    } catch (e) {
+      // lanjut ke jalur cadangan di bawah
+    }
+    // Jalur cadangan: token tidak boleh pakai Git Data API -> simpan per file (jadi 2 commit)
+    built = await build();
+    for (const f of built.files) await ghPutFile(f.path, f.content, message);
+    return built;
+  }
+
+  function parseFeedChapterLite(c) {
+    const rels = c.relationships || [];
+    const groups = rels.filter(r => r.type === 'scanlation_group').map(r => r.attributes?.name).filter(Boolean);
+    const uploader = rels.find(r => r.type === 'user')?.attributes?.username || null;
+    return {
+      id: c.id,
+      chapter: c.attributes?.chapter,
+      publishAt: c.attributes?.readableAt || c.attributes?.publishAt,
+      group: groups.length ? groups.join(', ') : uploader
+    };
+  }
+
+  function buildWatcherMeta(m) {
+    const base = parseMdItem(m);
+    const authors = [...new Set(
+      (m.relationships || [])
+        .filter(r => r.type === 'author' || r.type === 'artist')
+        .map(r => r.attributes?.name).filter(Boolean)
+    )].slice(0, 2);
+    return { ...base, year: m.attributes?.year || null, authors, fetchedAt: Date.now() };
+  }
+
+  async function mdApiFetchRetry(pathAndQuery, rounds = 2) {
+    let lastErr = null;
+    for (let i = 0; i < rounds; i++) {
+      try { return await mdApiFetch(pathAndQuery); }
+      catch (e) { lastErr = e; }
+    }
+    throw lastErr;
+  }
+
+  /* Ambil data lengkap (cover, title, status, author, chapter terbaru, grup, waktu, baseline chapter)
+     persis seperti yang disimpan watcher.js, supaya komik baru langsung lengkap tanpa nunggu bot. */
+  async function fetchAddSnapshots(ids) {
+    const lang = configData.lang || 'id';
+    const out = new Map();
+    await runPool(ids, 3, async (id) => {
+      const snap = { meta: null, latest: null, seen: null };
+      try {
+        const j = await mdApiFetchRetry(`/manga/${id}?includes[]=cover_art&includes[]=author&includes[]=artist`);
+        if (j?.data?.type === 'manga') snap.meta = buildWatcherMeta(j.data);
+      } catch {}
+      if (!snap.meta && stateData.meta?.[id]?.title) {
+        const { fetchedAt, ...rest } = stateData.meta[id];
+        snap.meta = rest; // tanpa fetchedAt -> bot akan melengkapi author/tahun nanti
+      }
+      try {
+        const qs = new URLSearchParams();
+        qs.append('translatedLanguage[]', lang);
+        qs.append('order[readableAt]', 'desc');
+        qs.append('limit', '30');
+        qs.append('includes[]', 'scanlation_group');
+        qs.append('includes[]', 'user');
+        ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => qs.append('contentRating[]', r));
+        const fj = await mdApiFetchRetry(`/manga/${id}/feed?${qs}`);
+        if (!Array.isArray(fj?.data)) throw new Error('feed tidak valid');
+        const feed = fj.data.map(parseFeedChapterLite);
+        const top = feed[0];
+        snap.latest = top
+          ? { latestCh: top.chapter || 'Oneshot', latestAt: top.publishAt || null, latestGroup: top.group || null, latestLang: lang }
+          : { latestCh: 'none', latestAt: 'none', latestGroup: null, latestLang: lang };
+        snap.seen = feed.map(c => c.id);
+      } catch {}
+      out.set(id, snap);
+    });
+    return out;
+  }
+
+  function fmtCommitDate(v) {
+    if (!v || v === 'none') return '-';
+    const d = new Date(v);
+    if (isNaN(d)) return '-';
+    return d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+  }
+
+  function commitMangaBlock(no, id, m, url, seenCount) {
+    const lang = (configData.lang || 'id').toUpperCase();
+    const t = getTypeInfo(m.origLang);
+    const lines = [`${no}. ${m.title || id}`];
+    lines.push(`   Link    : ${url || `https://mangadex.org/title/${id}`}`);
+    lines.push(`   ID      : ${id}`);
+    lines.push(`   Tipe    : ${t.label}${m.status ? ` • Status: ${m.status}` : ''}${m.year ? ` • ${m.year}` : ''}`);
+    if (m.authors?.length) lines.push(`   Author  : ${m.authors.join(', ')}`);
+    if (m.genres?.length) lines.push(`   Genre   : ${m.genres.join(', ')}`);
+    if (m.latestCh === 'none') {
+      lines.push(`   Chapter : Belum ada chapter ${lang}`);
+    } else if (m.latestCh !== undefined) {
+      lines.push(`   Chapter : ${m.latestCh === 'Oneshot' ? 'Oneshot' : 'Ch ' + m.latestCh} (${lang}) • ${fmtCommitDate(m.latestAt)}${m.latestGroup ? ` • Grup: ${m.latestGroup}` : ''}`);
+    }
+    if (seenCount !== undefined && seenCount !== null) lines.push(`   Baseline: ${seenCount} chapter tersimpan`);
+    return lines.join('\n');
+  }
+
+
+  /* Jalur cadangan: kalau proxy browser gagal, GitHub Actions (tanpa CORS) melengkapi data komik baru
+     secara otomatis dengan mode --sync. Tidak kirim log/notif ke Discord. */
+  let silentSyncRunning = false;
+  let silentSyncPending = false;
+
+  async function reloadStateOnly() {
+    const [stRes, lkRes] = await Promise.all([
+      ghApi('/contents/watcher_state.json'),
+      ghApi('/contents/mangadex_links.txt')
+    ]);
+    if (stRes?.content) stateData = JSON.parse(fromBase64(stRes.content));
+    if (lkRes?.content) linksRaw = fromBase64(lkRes.content);
+    lastListSignature = '';
+    renderList();
+    updateStats();
+  }
+
+  async function startSilentSync() {
+    silentSyncPending = true;
+    if (silentSyncRunning) return;
+    silentSyncRunning = true;
+    isSyncingFeed = true;
+    lastListSignature = '';
+    renderList();
+    try {
+      while (silentSyncPending) {
+        silentSyncPending = false;
+        const before = await ghApi('/actions/runs?per_page=1').catch(() => null);
+        const prevRunId = before?.workflow_runs?.[0]?.id || null;
+        await ghApi('/actions/workflows/watcher.yml/dispatches', {
+          method: 'POST',
+          body: JSON.stringify({ ref: await ghDefaultBranch(), inputs: { args: '--sync' } })
+        });
+        const finished = await waitForActionsCacheSync(prevRunId, () => {});
+        if (finished) {
+          await reloadStateOnly();
+          toast('Cover, chapter & waktu komik baru sudah dilengkapi bot', 'ok');
+        } else {
+          toast('Bot masih bekerja, tekan Refresh beberapa detik lagi', 'ok');
+        }
+      }
+    } catch (e) {
+      toast('Gagal memicu bot GitHub: ' + e.message, 'err');
+    } finally {
+      silentSyncRunning = false;
+      isSyncingFeed = false;
+      lastListSignature = '';
+      renderList();
+      updateStats();
+    }
+  }
+
+  /* TAMBAH: cover/title/chapter/waktu/grup langsung disimpan ke watcher_state.json
+     bersamaan dengan mangadex_links.txt dalam 1 commit. */
+  async function persistAddedManga(urls, ids, source = 'web') {
+    const snaps = await fetchAddSnapshots(ids);
+
+    const metaPatch = {};
+    const seenPatch = {};
+    ids.forEach(id => {
+      const s = snaps.get(id) || {};
+      const merged = { ...(s.meta || {}), ...(s.latest || {}) };
+      if (Object.keys(merged).length) metaPatch[id] = merged;
+      if (Array.isArray(s.seen)) seenPatch[id] = s.seen;
+    });
+
+    // tampilkan langsung di web tanpa nunggu commit selesai
+    stateData.meta = stateData.meta || {};
+    stateData.seen = stateData.seen || {};
+    Object.keys(metaPatch).forEach(id => { stateData.meta[id] = { ...(stateData.meta[id] || {}), ...metaPatch[id] }; });
+    Object.keys(seenPatch).forEach(id => { if (!Array.isArray(stateData.seen[id])) stateData.seen[id] = seenPatch[id]; });
+    lastListSignature = '';
+    renderList();
+    updateStats();
+
+    const tag = source === 'terminal' ? ' (terminal)' : '';
+    const blocks = ids.map((id, i) => commitMangaBlock(i + 1, id, stateData.meta[id] || {}, urls[i], seenPatch[id]?.length));
+    const message =
+      `web: add ${ids.length} manga${tag}\n\n` +
+      `Ditambahkan ke mangadex_links.txt + metadata & baseline di watcher_state.json:\n\n` +
+      blocks.join('\n\n');
+
+    const built = await commitRepoFiles(async () => {
+      const remoteLinks = await ghReadText('mangadex_links.txt');
+      const baseLinks = remoteLinks ?? (linksRaw || '# Daftar link MangaDex\n');
+      const have = new Set(
+        baseLinks.split(/\r?\n/)
+          .filter(l => l.trim() && !l.trim().startsWith('#'))
+          .map(l => l.match(UUID_RE)?.[0]?.toLowerCase()).filter(Boolean)
+      );
+      let add = '';
+      urls.forEach(u => {
+        const id = u.match(UUID_RE)?.[0]?.toLowerCase();
+        if (id && !have.has(id)) { add += u + '\n'; have.add(id); }
+      });
+      const prefix = baseLinks && !baseLinks.endsWith('\n') ? '\n' : '';
+      const newLinks = baseLinks + (add ? prefix + add : '');
+
+      const stTxt = await ghReadText('watcher_state.json');
+      const st = stTxt ? JSON.parse(stTxt) : { meta: {}, seen: {} };
+      st.meta = st.meta || {};
+      st.seen = st.seen || {};
+      Object.keys(metaPatch).forEach(id => { st.meta[id] = { ...(st.meta[id] || {}), ...metaPatch[id] }; });
+      Object.keys(seenPatch).forEach(id => { if (!Array.isArray(st.seen[id])) st.seen[id] = seenPatch[id]; });
+
+      return {
+        links: newLinks,
+        files: [
+          ...(newLinks !== baseLinks ? [{ path: 'mangadex_links.txt', content: newLinks }] : []),
+          { path: 'watcher_state.json', content: JSON.stringify(st, null, 2) }
+        ]
+      };
+    }, message);
+
+    linksRaw = built.links;
+    lastListSignature = '';
+    renderList();
+    updateStats();
+    const complete = ids.every(id => Array.isArray(seenPatch[id]) && metaPatch[id]?.title && metaPatch[id]?.cover !== undefined && stateData.meta[id]?.fetchedAt);
+    if (!complete) startSilentSync();
+    return { snaps, complete };
+  }
+
+  /* HAPUS: link + meta + seen dibersihkan sekaligus dalam 1 commit,
+     deskripsi commit berisi detail komik yang dihapus. */
+  async function removeMangaCommitted(ids, source = 'web') {
+    const idSet = new Set(ids);
+    const linkOf = {};
+    linksRaw.split(/\r?\n/).forEach(line => {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) return;
+      const id = t.match(UUID_RE)?.[0]?.toLowerCase();
+      if (id && idSet.has(id) && !linkOf[id]) linkOf[id] = t;
+    });
+
+    const tag = source === 'terminal' ? ' (terminal)' : '';
+    const blocks = ids.map((id, i) =>
+      commitMangaBlock(i + 1, id, stateData.meta?.[id] || {}, linkOf[id], Array.isArray(stateData.seen?.[id]) ? stateData.seen[id].length : null)
+    );
+    const message =
+      `web: remove ${ids.length} manga${tag}\n\n` +
+      `Dihapus dari mangadex_links.txt + metadata & riwayat seen di watcher_state.json:\n\n` +
+      blocks.join('\n\n');
+
+    let removedLinks = 0;
+    const built = await commitRepoFiles(async () => {
+      const remoteLinks = await ghReadText('mangadex_links.txt');
+      const baseLinks = remoteLinks ?? linksRaw;
+      removedLinks = 0;
+      const keptLines = baseLinks.split(/\r?\n/).filter(line => {
+        const t = line.trim();
+        if (!t || t.startsWith('#')) return true;
+        const id = t.match(UUID_RE)?.[0]?.toLowerCase();
+        if (id && idSet.has(id)) { removedLinks++; return false; }
+        return true;
+      });
+      const newLinks = keptLines.join('\n');
+
+      const files = [];
+      if (newLinks !== baseLinks) files.push({ path: 'mangadex_links.txt', content: newLinks });
+
+      const stTxt = await ghReadText('watcher_state.json');
+      if (stTxt) {
+        const st = JSON.parse(stTxt);
+        let touched = 0;
+        ids.forEach(id => {
+          if (st.meta && id in st.meta) { delete st.meta[id]; touched++; }
+          if (st.seen && id in st.seen) { delete st.seen[id]; touched++; }
+        });
+        if (touched) files.push({ path: 'watcher_state.json', content: JSON.stringify(st, null, 2) });
+      }
+      return { links: newLinks, files };
+    }, message);
+
+    linksRaw = built.links;
+    ids.forEach(id => {
+      if (stateData.meta) delete stateData.meta[id];
+      if (stateData.seen) delete stateData.seen[id];
+      delete liveFeedMap[id];
+    });
+    lastListSignature = '';
+    renderList();
+    updateStats();
+    return removedLinks;
   }
 
   /* ---------- CRUD & ACTIONS ---------- */
@@ -4869,10 +5432,8 @@ async function addSingleId(rawInput) {
         setAddLinksBtnState('idle');
         toast('Link tidak valid atau sudah ada di daftar', 'err');
       } else {
-        setAddLinksBtnState('saving', `Menyimpan ${addedUrls.length} komik...`);
-        const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
-        const updated = linksRaw + prefix + addedUrls.join('\n') + '\n';
-        await saveLinksFile(updated, `web: add ${addedUrls.length} manga`);
+        setAddLinksBtnState('saving', `Mengambil cover & chapter (${addedUrls.length})...`);
+        const addRes = await persistAddedManga(addedUrls, addedIds, 'web');
 
         if (editorBox) {
           editorBox.classList.remove('is-saving', 'save-success');
@@ -4907,7 +5468,9 @@ async function addSingleId(rawInput) {
         }
 
         setAddLinksBtnState('saved', `Tersimpan! (+${addedUrls.length} Komik)`);
-        toast(`${addedUrls.length} komik berhasil ditambahkan`, 'ok');
+        toast(addRes.complete
+          ? `${addedUrls.length} komik berhasil ditambahkan`
+          : `${addedUrls.length} komik ditambahkan • bot GitHub melengkapi cover & chapter otomatis (±30 dtk)`, 'ok');
         hydrateMissingOnly(addedIds);
         btn._resetTimer = setTimeout(() => setAddLinksBtnState('idle'), 1600);
       }
@@ -4992,11 +5555,10 @@ async function addSingleId(rawInput) {
     try {
       const url = await addSingleId(id);
       if (url && url !== 'exists') {
-        const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
-        await saveLinksFile(linksRaw + prefix + url + '\n', `web: add ${id.slice(0, 8)}`);
+        const qRes = await persistAddedManga([url], [id], 'web');
         btn.className = 'btn-ghost btn-sm';
         btn.textContent = 'Tersimpan';
-        toast('Komik ditambahkan ke daftar', 'ok');
+        toast(qRes.complete ? 'Komik ditambahkan ke daftar' : 'Komik ditambahkan • bot GitHub melengkapi data otomatis (±30 dtk)', 'ok');
         hydrateMissingOnly([id]);
       }
     } catch (e) {
@@ -5609,6 +6171,10 @@ function termToggleKeys() {
   if (!off) termRevealKeys();
   termSyncTools();
 }
+function termClearScreen() {
+  if (termBusy) return toast('Tunggu perintah sebelumnya selesai', 'err');
+  TERM.clear();
+}
 function termRevealKeys() {
   const k = termEl('termKeys');
   if (!k || termEl('termWrap').classList.contains('keys-off')) return;
@@ -5723,13 +6289,38 @@ function termPrintCmd(line) {
   termEl('termLines').appendChild(d);
   o.scrollTop = o.scrollHeight;
 }
+function termBannerSync() {
+  const pill = document.getElementById('botStatePill');
+  const label = (document.getElementById('botStateText') || {}).textContent || 'Nonaktif';
+  let st = 'on';
+  if (pill) {
+    if (pill.classList.contains('checking')) st = 'wait';
+    else if (pill.classList.contains('error')) st = 'error';
+    else if (pill.classList.contains('paused')) st = 'paused';
+    else if (pill.classList.contains('offline')) st = 'off';
+  }
+  const { owner, repo, token } = getAuth();
+  document.querySelectorAll('.bn-box').forEach(b => {
+    b.dataset.st = st;
+    const t = b.querySelector('.bn-st'); if (t) t.textContent = `${label} • terminal`;
+    const r = b.querySelector('.bn-repo'); if (r) r.textContent = `📦 ${owner}/${repo}`;
+    const k = b.querySelector('.bn-tk');
+    if (k) {
+      k.textContent = token ? '🔑 Token tersimpan' : '🔑 Token belum diisi';
+      k.classList.toggle('ok', !!token);
+      k.classList.toggle('bad', !token);
+    }
+  });
+}
 function termBanner() {
-  termPrint(
-`╦╔═╔═╗╦╦╔═╔═╗╔╦╗╦╦╔═
-╠╩╗╠═╣║╠╩╗║ ║║║║║╠╩╗
-╩ ╩╩ ╩╩╩ ╩╚═╝╩ ╩╩╩ ╩ WATCHER`, 'banner');
-  termPrint(`📦 ${getAuth().owner}/${getAuth().repo}`, 'dim');
-  termPrint('💡 ketik "help" • tahan tombol untuk info', 'dim');
+  termPrintHtml(`<div class="bn-box" data-st="off"><div class="bn-top"><i></i><span class="bn-st">Nonaktif • terminal</span></div><div class="bn-logo">KAIKOMIK WATCHER</div><div class="bn-sub">Kontrol bot lewat GitHub Actions, langsung dari sini.</div><div class="bn-tags"><span class="bn-tag repo bn-repo"></span><span class="bn-tag bn-tk"></span></div></div>`, 'bn');
+  termBannerSync();
+  termPrintHtml(`<span class="hh">🚀 Mulai cepat</span> <span class="hc">(ketuk baris)</span>`);
+  [['help', 'semua perintah'], ['status', 'ringkasan bot'], ['list', 'daftar komik dipantau'], ['runs', '5 run terakhir']].forEach(([c, d]) =>
+    termPrintHtml(`  <span class="hk">▸</span> <span class="hf">${hlEsc(c.padEnd(7))}</span> <span class="hc">${hlEsc(d)}</span>`, 'row', c));
+  termPrintHtml(`  <span class="hk">▸</span> <span class="hf">${hlEsc('run'.padEnd(7))}</span> <span class="hc">cek update sekarang (ketuk untuk mengisi)</span>`, 'row').onclick = () => termFill('run');
+  termPrint('', 'dim');
+  termPrint('💡 Tahan tombol untuk info • Tab melengkapi perintah • ↑↓ riwayat', 'dim');
 }
 
 /* ---------- helper state & Actions ---------- */
@@ -6027,8 +6618,9 @@ const TERM = {
       if (lastAddWarn) termPrint(`  ⚠ ${lastAddWarn}`, 'warn');
     }
     if (!urls.length) return;
-    const prefix = linksRaw.endsWith('\n') || !linksRaw ? '' : '\n';
-    await saveLinksFile(linksRaw + prefix + urls.join('\n') + '\n', `web: add ${urls.length} manga (terminal)`);
+    termPrint('⏳ Mengambil cover, chapter & waktu rilis...', 'dim');
+    const tRes = await persistAddedManga(urls, ids, 'terminal');
+    if (!tRes.complete) termPrint('⏳ Proxy sibuk • bot GitHub melengkapi cover & chapter otomatis (±30 dtk), tanpa log ke Discord.', 'warn');
     updateStats();
     termPrint(`📚 Total komik dipantau sekarang: ${parseTrackedIds().length}`);
     hydrateMissingOnly(ids);
@@ -6038,25 +6630,16 @@ const TERM = {
     if (!args.length) return termPrint('Cara pakai: remove <link_atau_uuid>', 'err');
     const targets = new Set(args.map(s => s.match(UUID_RE)?.[0]?.toLowerCase()).filter(Boolean));
     if (!targets.size) return termPrint('✖ Tidak ada link/UUID valid yang diberikan.', 'err');
-    let removed = 0;
-    const kept = linksRaw.split(/\r?\n/).filter(line => {
+    const foundIds = [];
+    linksRaw.split(/\r?\n/).forEach(line => {
       const t = line.trim();
-      if (!t || t.startsWith('#')) return true;
+      if (!t || t.startsWith('#')) return;
       const id = t.match(UUID_RE)?.[0]?.toLowerCase();
-      if (id && targets.has(id)) { removed++; return false; }
-      return true;
+      if (id && targets.has(id) && !foundIds.includes(id)) foundIds.push(id);
     });
+    const removed = foundIds.length;
     if (!removed) return termPrint('ℹ Komik tidak ditemukan di mangadex_links.txt.', 'warn');
-    await saveLinksFile(kept.join('\n'), `web: remove ${removed} (terminal)`);
-    try {
-      const { sha, data } = await termGetState();
-      let c = 0;
-      for (const id of targets) {
-        if (data.meta?.[id]) { delete data.meta[id]; c++; }
-        if (data.seen?.[id]) { delete data.seen[id]; c++; }
-      }
-      if (c) await termPutState(data, sha, 'web: clean state (terminal)');
-    } catch (e) { termPrint('⚠ State gagal dibersihkan: ' + e.message, 'warn'); }
+    await removeMangaCommitted(foundIds, 'terminal');
     updateStats();
     termPrint(`🗑️ ${removed} komik dihapus dari mangadex_links.txt dan state.`, 'ok');
   },
@@ -6240,7 +6823,8 @@ const TERM_TOOL_TIPS = {
   zout: { title: 'Perkecil teks', d: 'Mengecilkan huruf di area output saja. Kolom ketik tidak ikut berubah.', how: 'Ketuk tombol, atau cubit dua jari di area output.' },
   zin: { title: 'Perbesar teks', d: 'Membesarkan huruf di area output saja. Kolom ketik tidak ikut berubah.', how: 'Ketuk tombol, atau regangkan dua jari di area output.' },
   wrap: { title: 'Wrap baris', d: 'Atur teks panjang dipotong ke baris baru atau dibiarkan satu baris (geser horizontal). Cocok untuk membaca kode.', how: 'Ketuk untuk bergantian. Menyala hijau = wrap aktif.' },
-  keys: { title: 'Panel tombol', d: 'Tampilkan atau sembunyikan kotak tombol perintah supaya area output lebih lega.', how: 'Ketuk untuk bergantian. Menyala hijau = panel tampil.' }
+  keys: { title: 'Panel tombol', d: 'Tampilkan atau sembunyikan kotak tombol perintah supaya area output lebih lega.', how: 'Ketuk untuk bergantian. Menyala hijau = panel tampil.' },
+  clear: { title: 'Bersihkan layar', d: 'Hapus semua teks di layar terminal. Sama seperti perintah clear.', how: 'Ketuk sekali, langsung bersih (tanpa perlu membuka panel tombol).' }
 };
 function termTipData(id) {
   if (id.startsWith('t:')) return TERM_TOOL_TIPS[id.slice(2)];
@@ -6663,6 +7247,8 @@ if (localStorage.getItem('term_keys') === '0') termEl('termWrap').classList.add(
 termSyncTools();
 termBanner();
   applyCoverAnimState(coverAnimEnabled, false);
+  applyHideBtnState('copy', localStorage.getItem(HIDE_BTN.copy.key) === '1', false);
+  applyHideBtnState('del', localStorage.getItem(HIDE_BTN.del.key) === '1', false);
   initLinkResizeHandle();
   initDropdowns();
   updateTabIndicator(document.querySelector('.tab.active'));
@@ -6744,27 +7330,31 @@ termBanner();
     }).join('');
     const more = hidden > 0 ? `<span class="nf-more">+${hidden} lagi</span>` : '';
     const flag = t.f ? `<img src="https://flagcdn.com/${t.f}.svg" alt="" />` : '';
-    const cover = nfSafeUrl(it.cover)
-      ? `<img class="nf-cover" src="${esc(it.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />`
-      : `<div class="nf-cover"></div>`;
+    // cover: pakai cover dari log; kalau kosong ambil dari metadata komik. Lewat proxy sama seperti daftar utama (hotlink MangaDex sering diblok)
+    const rawCover = getHdRawCover(nfSafeUrl(it.cover) || stateData.meta?.[it.mangaId]?.cover || '');
+    const cover = `<div class="nf-cover-wrap"><img class="nf-cover" src="${esc(proxyCover(rawCover))}" data-raw="${esc(rawCover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="handleImgErr(this)" /></div>`;
 
+    const MAIL_OPEN = '<svg class="icon" viewBox="0 0 24 24"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>';
+    const MAIL = '<svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
     const chk = isUnread
-      ? `<button type="button" class="icon-btn nf-check" data-act="toggle" data-to="1" title="Tandai sudah dibaca" aria-label="Tandai sudah dibaca"><svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`
-      : `<button type="button" class="icon-btn nf-check" data-act="toggle" data-to="0" title="Tandai belum dibaca" aria-label="Tandai belum dibaca"><svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>`;
+      ? `<button type="button" class="icon-btn nf-check" data-act="toggle" data-to="1" title="Tandai sudah dibaca" aria-label="Tandai sudah dibaca">${MAIL}</button>`
+      : `<button type="button" class="icon-btn nf-check" data-act="toggle" data-to="0" title="Tandai belum dibaca" aria-label="Tandai belum dibaca">${MAIL_OPEN}</button>`;
 
     return `
       <div class="nf-item${isUnread ? ' unread' : ''}" data-id="${esc(it.id)}">
         ${cover}
         <div class="nf-body">
+          <div class="nf-name">${esc(it.title || it.mangaId)}</div>
           <div class="nf-row1">
             <span class="nf-type ${t.c}">${flag}${esc(t.l)}</span>
-            <span class="nf-time" title="${esc(nfWib(it.detectedAt))}">${esc(nfAgo(it.detectedAt))}</span>
+            ${groups ? `<div class="nf-meta" title="Scanlator / Uploader: ${esc(groups)}">${ICONS.users}<span>${esc(groups)}</span></div>` : ''}
           </div>
-          <div class="nf-name">${esc(it.title || it.mangaId)}</div>
-          <div class="nf-chs">${chips}${more}</div>
-          ${groups ? `<div class="nf-meta">👥 ${esc(groups)}</div>` : ''}
+          <div class="nf-chs">${chips}${more}<span class="nf-time" title="${esc(nfWib(it.detectedAt))}">${ICONS.clock}<span>${esc(nfAgo(it.detectedAt))}</span></span></div>
         </div>
-        ${chk}
+        <div class="nf-side">
+          ${chk}
+          <button type="button" class="icon-btn nf-check nf-del" data-act="del" title="Hapus notifikasi" aria-label="Hapus notifikasi"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+        </div>
       </div>`;
   }
 
@@ -6787,6 +7377,10 @@ termBanner();
     document.getElementById('nfSegUnread').classList.toggle('on', nfFilter === 'unread');
     document.getElementById('nfSegAll').classList.toggle('on', nfFilter === 'all');
     document.getElementById('nfReadAll').disabled = st.unread === 0;
+    const delRead = document.getElementById('nfDelRead');
+    const delAll = document.getElementById('nfDelAll');
+    if (delRead) delRead.disabled = nfBusy || (nfItems.length - st.unread) === 0;
+    if (delAll) delAll.disabled = nfBusy || nfItems.length === 0;
 
     const sub = document.getElementById('nfSub');
     let subText;
@@ -6798,6 +7392,8 @@ termBanner();
     sub.textContent = subText;
     sub.classList.toggle('hot', st.unread > 0);
 
+    listEl.classList.toggle('quiet', nfQuiet);
+    nfQuiet = false;
     const rows = nfFilter === 'unread' ? nfItems.filter(it => !st.read.has(it.id)) : nfItems;
     if (rows.length) {
       listEl.innerHTML = rows.map(it => nfItemHtml(it, !st.read.has(it.id))).join('');
@@ -6810,12 +7406,21 @@ termBanner();
     nfBell(st);
   }
 
-  function nfMark(id, read) {
+  let nfQuiet = false;
+  function nfMark(id, read, animate = false) {
     const set = nfReadGet();
     if (read) set.add(id); else set.delete(id);
     nfReadSave(set);
     nfLastUnread = nfStats().unread;
+    nfQuiet = animate; // saat animasi: jangan putar ulang animasi masuk semua item
     nfRender();
+    if (animate) {
+      const row = [...document.querySelectorAll('#nfList .nf-item')].find(r => r.dataset.id === id);
+      if (row) {
+        row.classList.add(read ? 'just-read' : 'just-unread');
+        setTimeout(() => row.classList.remove('just-read', 'just-unread'), 800);
+      }
+    }
   }
   function nfMarkAll() {
     const set = nfReadGet();
@@ -6876,6 +7481,130 @@ termBanner();
     }
   }
 
+  /* Hapus notifikasi: ditulis ke watcher_updates.json di GitHub (berlaku semua perangkat) */
+  async function nfDeleteIds(idSet, okMsg, rowEl) {
+    if (nfBusy || !idSet || !idSet.size) return;
+    if (!getAuth().token) return toast('Token GitHub belum diisi', 'err');
+    nfBusy = true;
+    nfRender();
+    if (rowEl) rowEl.classList.add('removing');
+    try {
+      let done = false;
+      for (let attempt = 0; attempt < 2 && !done; attempt++) {
+        const res = await ghApi(NF_PATH);
+        if (!res) throw new Error('watcher_updates.json belum ada di repo');
+        if (!res.content) throw new Error('watcher_updates.json terlalu besar');
+        const data = JSON.parse(fromBase64(res.content));
+        const before = Array.isArray(data.items) ? data.items : [];
+        data.items = before.filter(it => !(it && idSet.has(it.id)));
+        try {
+          if (data.items.length !== before.length) {
+            await ghApi(NF_PATH, {
+              method: 'PUT',
+              body: JSON.stringify({
+                message: `web: hapus ${before.length - data.items.length} notifikasi`,
+                content: toBase64(JSON.stringify(data, null, 2)),
+                sha: res.sha
+              })
+            });
+          }
+          done = true;
+        } catch (e) {
+          if (attempt === 1) throw e; // bentrok dengan tulisan bot: ambil ulang & coba sekali lagi
+        }
+      }
+      nfItems = nfItems.filter(it => !idSet.has(it.id));
+      try { localStorage.setItem('nf_cache', JSON.stringify(nfItems)); } catch {}
+      const read = nfReadGet();
+      idSet.forEach(id => read.delete(id));
+      nfReadSave(read);
+      nfLastUnread = nfStats().unread;
+      toast(okMsg, 'ok');
+    } catch (e) {
+      if (rowEl) rowEl.classList.remove('removing');
+      toast(`Gagal menghapus: ${e.message}`, 'err');
+    } finally {
+      nfBusy = false;
+      nfRender();
+    }
+  }
+  /* Konfirmasi hapus notifikasi (modal dalam aplikasi) */
+  let nfConfirmAction = null;
+  function nfConfirmOpen(o) {
+    nfConfirmAction = o.action || null;
+    document.getElementById('nfConfirmTitle').textContent = o.title || '';
+    document.getElementById('nfConfirmDesc').textContent = o.desc || '';
+    document.getElementById('nfConfirmSum').textContent = o.sum || '';
+    document.getElementById('nfConfirmMeta').textContent = o.meta || '';
+    const img = document.getElementById('nfConfirmCover');
+    const ico = document.getElementById('nfConfirmIcon');
+    if (o.cover !== undefined) {
+      delete img.dataset.triedHdDirect;
+      delete img.dataset.triedSmallDirect;
+      img.dataset.raw = o.cover;
+      img.onerror = () => handleImgErr(img);
+      img.src = proxyCover(o.cover);
+      img.style.display = '';
+      ico.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+      ico.style.display = 'grid';
+    }
+    document.getElementById('nfConfirmModal').classList.add('open');
+  }
+  function nfConfirmClose() {
+    nfConfirmAction = null;
+    document.getElementById('nfConfirmModal').classList.remove('open');
+  }
+  function nfConfirmRun() {
+    const fn = nfConfirmAction;
+    nfConfirmClose();
+    if (fn) fn();
+  }
+  function nfAskDelete(id) {
+    const it = nfItems.find(x => x.id === id);
+    if (!it) return;
+    const chs = (Array.isArray(it.chapters) ? it.chapters : []).map(nfChLabel);
+    const chTxt = chs.length > 4 ? `${chs.slice(-4).join(', ')} +${chs.length - 4}` : chs.join(', ');
+    nfConfirmOpen({
+      title: 'Hapus Notifikasi?',
+      desc: 'Notifikasi ini akan dihapus dari log update.',
+      sum: it.title || it.mangaId,
+      meta: chTxt,
+      cover: getHdRawCover(nfSafeUrl(it.cover) || stateData.meta?.[it.mangaId]?.cover || ''),
+      action: () => {
+        const row = [...document.querySelectorAll('#nfList .nf-item')].find(r => r.dataset.id === id);
+        nfDeleteIds(new Set([id]), 'Notifikasi dihapus', row);
+      }
+    });
+  }
+  function nfClearRead() {
+    const read = nfReadGet();
+    const ids = new Set(nfItems.filter(it => read.has(it.id)).map(it => it.id));
+    if (!ids.size) return toast('Belum ada notifikasi yang sudah dibaca', 'err');
+    nfConfirmOpen({
+      title: 'Hapus yang Sudah Dibaca?',
+      desc: 'Hanya notifikasi yang sudah ditandai dibaca yang dihapus.',
+      sum: `${ids.size} notifikasi akan dihapus`,
+      meta: 'Notifikasi yang belum dibaca tetap aman.',
+      action: () => nfDeleteIds(ids, `${ids.size} notifikasi dihapus`)
+    });
+  }
+  function nfClearAll() {
+    if (!nfItems.length) return;
+    const ids = new Set(nfItems.map(it => it.id));
+    nfConfirmOpen({
+      title: 'Hapus Semua Notifikasi?',
+      desc: 'Seluruh log update akan dikosongkan. Tidak bisa dibatalkan.',
+      sum: `${ids.size} notifikasi akan dihapus`,
+      meta: 'Termasuk yang belum dibaca.',
+      action: () => nfDeleteIds(ids, 'Semua notifikasi dihapus')
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('nfConfirmModal').classList.contains('open')) nfConfirmClose();
+  });
+
   function nfSetOpen(open) {
     const sheet = document.getElementById('nfSheet');
     if (!sheet) return;
@@ -6897,7 +7626,23 @@ termBanner();
     if (!el) return;
     const id = el.closest('.nf-item')?.dataset.id;
     if (!id) return;
-    if (el.dataset.act === 'toggle') nfMark(id, el.dataset.to === '1');
+    if (el.dataset.act === 'toggle') {
+      const row = el.closest('.nf-item');
+      if (row.dataset.busy) return;
+      row.dataset.busy = '1';
+      const toRead = el.dataset.to === '1';
+      const leaving = toRead && nfFilter === 'unread';
+      row.classList.add(toRead ? 'flash-read' : 'flash-unread');
+      setTimeout(() => {
+        if (leaving) {
+          row.style.maxHeight = row.offsetHeight + 'px';
+          void row.offsetHeight;
+          row.classList.add('leaving');
+          setTimeout(() => nfMark(id, toRead, true), 320);
+        } else nfMark(id, toRead, true);
+      }, 240);
+    }
+    else if (el.dataset.act === 'del') nfAskDelete(id);
     else if (el.dataset.act === 'open') setTimeout(() => nfMark(id, true), 200);
   });
   document.getElementById('btnAuthToggle').addEventListener('click', () => nfSetOpen(false));
