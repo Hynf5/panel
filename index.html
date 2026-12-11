@@ -1649,6 +1649,73 @@
     body.hide-del-btn .actions .icon-btn.danger { display: none !important; }
     body.hide-copy-btn.hide-del-btn .grid-top-actions { display: none !important; }
 
+
+    /* badge jumlah chapter baru yang belum dibaca (daftar) */
+    .ch-new {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 999px;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.01em;
+      color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444);
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    /* sembunyikan tombol buka link MD (mode list) */
+    body.hide-link-btn .actions > a { display: none !important; }
+
+    /* TOMBOL SCROLL NAIK / TURUN (tab Daftar) */
+    .scroll-fab {
+      position: fixed;
+      right: 14px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 56;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.2,.8,.2,1);
+    }
+    .scroll-fab.show { opacity: 1; transform: none; pointer-events: auto; }
+    .scroll-fab button {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      padding: 0;
+      background: rgba(17, 24, 39, 0.82);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, opacity 0.22s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, height 0.22s ease, margin 0.22s ease;
+    }
+    .scroll-fab button:active { transform: scale(0.92); }
+    .scroll-fab button.lead { color: #fff; background: rgba(59, 130, 246, 0.85); border-color: rgba(147, 197, 253, 0.55); }
+    .scroll-fab button.off { opacity: 0; pointer-events: none; height: 0; margin-top: -8px; border-width: 0; overflow: hidden; }
+    .scroll-fab .icon { width: 20px; height: 20px; }
+    @media (prefers-reduced-motion: reduce) { .scroll-fab, .scroll-fab button { transition: none; } }
+    @media (min-width: 700px) { .scroll-fab { right: calc(50% - 326px); } }
+
+    /* info cache lokal */
+    .lc-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+    .lc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.76rem; color: var(--text-soft); padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+    .lc-row b { color: var(--text); font-variant-numeric: tabular-nums; }
+    .lc-total { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .lc-live { display: inline-flex; align-items: center; gap: 6px; font-size: 0.66rem; color: #34d399; font-weight: 700; }
+    .lc-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: lcPulse 1.6s ease-in-out infinite; }
+    @keyframes lcPulse { 50% { opacity: 0.25; } }
+
+    /* grup log terminal yang bisa dibuka / ditutup */
+    .tg { display: block; }
+    .tg > .tgh { cursor: pointer; border-radius: 6px; }
+    .tg > .tgh:active { background: rgba(88, 166, 255, .09); }
+    .tg > .tgb { display: none; margin: 1px 0 3px 7px; padding-left: 9px; border-left: 1px solid rgba(139, 148, 158, .28); }
+    .tg.open > .tgb { display: block; }
+    .tg .tgc { display: inline-block; width: 1em; color: #8b949e; transition: transform .15s ease; }
+    .tg.open > .tgh > .tgc { transform: rotate(90deg); }
+    .tg > .tgh .tgm { color: #6e7681; }
+    .tg.bad > .tgh { color: #ff7b72; }
+
     /* GRID VIEW */
     .manga-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 500px) { .manga-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -3073,6 +3140,22 @@
           </label>
         </div>
 
+        <div class="switch-row">
+          <div class="switch-left">
+            <div class="switch-icon violet glow">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </div>
+            <div>
+              <div class="switch-title">Sembunyikan Tombol Link MD</div>
+              <div class="switch-desc">Sembunyikan tombol buka MangaDex (direct link) di kartu mode list</div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="setHideLink" onchange="toggleHideBtn('link', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
         <div class="switch-row no-bottom-gap">
           <div class="switch-left">
             <div class="switch-icon rose glow">
@@ -3132,6 +3215,34 @@
         <button type="button" class="btn-amber" style="width:100%" id="btnResetCache" onclick="askResetMetaCache()">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           <span>Reset &amp; Segarkan Cache Metadata</span>
+        </button>
+      </div>
+
+      <!-- CACHE LOKAL PERANGKAT -->
+      <div class="card cache-card" id="localCacheCard">
+        <div class="card-header" style="margin-bottom:10px">
+          <div class="card-title">
+            <svg class="icon" style="color:#f59e0b" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Cache Lokal Perangkat</span>
+          </div>
+          <span class="lc-live">Real-time</span>
+        </div>
+
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px">
+          <div class="lc-total" id="lcTotal">0 KB</div>
+          <div style="font-size:0.7rem;color:var(--muted)" id="lcCount">0 item</div>
+        </div>
+
+        <div class="lc-list" id="lcList"></div>
+
+        <div class="auth-hint" style="margin-bottom:12px">
+          <svg class="icon icon-sm" style="color:#34d399" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>Hanya data sementara di perangkat ini (cache notifikasi, riwayat &amp; saran terminal, cache browser). <b>Token, repo, pengaturan tampilan, dan status baca notif tidak dihapus.</b> Data di GitHub tidak terpengaruh.</div>
+        </div>
+
+        <button type="button" class="btn-amber" style="width:100%" id="btnClearLocalCache" onclick="askClearLocalCache()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Hapus Cache Lokal</span>
         </button>
       </div>
 
@@ -3219,6 +3330,44 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- CLEAR LOCAL CACHE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="clearLocalCacheModal" onclick="if(event.target===this)closeClearLocalCache()">
+    <div class="modal-card" id="clearLocalCacheModalCard">
+      <div class="modal-head">
+        <div class="modal-danger-icon">
+          <svg class="icon-lg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem">Hapus Cache Lokal?</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Hanya data sementara di perangkat ini.</div>
+        </div>
+      </div>
+      <div class="modal-preview">
+        <div style="min-width:0;flex:1">
+          <div id="clearLocalSummary" style="font-weight:700;font-size:0.85rem;line-height:1.3">0 KB akan dihapus</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px">Token GitHub, pengaturan, dan data di repo tetap aman. Daftar notifikasi akan dimuat ulang dari GitHub.</div>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-ghost" id="btnCancelClearLocal" onclick="closeClearLocalCache()">Batal</button>
+        <button type="button" class="btn-rose" id="btnConfirmClearLocal" onclick="executeClearLocalCache()">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Ya, Hapus</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOMBOL SCROLL -->
+  <div class="scroll-fab" id="scrollFab" aria-hidden="true">
+    <button type="button" id="fabUp" class="off" aria-label="Ke atas" title="Ke atas" onclick="fabScroll('up')">
+      <svg class="icon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+    <button type="button" id="fabDown" class="off" aria-label="Ke bawah" title="Ke bawah" onclick="fabScroll('down')">
+      <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
   </div>
 
   <!-- DISCONNECT CONFIRMATION MODAL -->
@@ -3454,6 +3603,7 @@
   /* ---------- SEMBUNYIKAN TOMBOL COPY / HAPUS (GRID & LIST) ---------- */
   const HIDE_BTN = {
     copy: { key: 'hide_copy_btn', cls: 'hide-copy-btn', el: 'setHideCopy', label: 'Tombol Copy' },
+    link: { key: 'hide_link_btn', cls: 'hide-link-btn', el: 'setHideLink', label: 'Tombol Link MD' },
     del:  { key: 'hide_del_btn',  cls: 'hide-del-btn',  el: 'setHideDel',  label: 'Tombol Hapus' }
   };
   function applyHideBtnState(kind, hidden, showToast = false) {
@@ -3469,6 +3619,135 @@
   function toggleHideBtn(kind, hidden) {
     applyHideBtnState(kind, hidden, true);
   }
+
+
+  /* ---------- CACHE LOKAL PERANGKAT (real-time) ---------- */
+  const LOCAL_CACHE_KEYS = [
+    { key: 'nf_cache',  label: 'Cache notifikasi' },
+    { key: 'term_hist', label: 'Riwayat perintah terminal' },
+    { key: 'term_freq', label: 'Saran perintah terminal' }
+  ];
+  const lcBytes = (k) => {
+    const v = localStorage.getItem(k);
+    return v == null ? 0 : (k.length + v.length) * 2;
+  };
+  function fmtBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+  let lcBrowserBytes = 0, lcBrowserItems = 0, lcLast = { total: 0, items: 0 };
+  async function lcReadBrowserCache() {
+    let bytes = 0, items = 0;
+    try {
+      if ('caches' in window) {
+        const names = await caches.keys();
+        for (const n of names) {
+          const c = await caches.open(n);
+          const reqs = await c.keys();
+          items += reqs.length;
+          for (const r of reqs.slice(0, 300)) {
+            try { const res = await c.match(r); const b = await res.clone().blob(); bytes += b.size; } catch {}
+          }
+        }
+      }
+    } catch {}
+    lcBrowserBytes = bytes; lcBrowserItems = items;
+  }
+  function updateLocalCacheStats() {
+    const list = document.getElementById('lcList');
+    if (!list) return;
+    let total = 0, items = 0;
+    const rows = LOCAL_CACHE_KEYS.map(c => {
+      const b = lcBytes(c.key);
+      let n = 0;
+      if (b) { try { const v = JSON.parse(localStorage.getItem(c.key)); n = Array.isArray(v) ? v.length : Object.keys(v || {}).length; } catch { n = 1; } }
+      total += b; items += n;
+      return `<div class="lc-row"><span>${c.label}</span><b>${fmtBytes(b)}${n ? ` • ${n}` : ''}</b></div>`;
+    });
+    total += lcBrowserBytes; items += lcBrowserItems;
+    rows.push(`<div class="lc-row"><span>Cache browser (Cache Storage)</span><b>${fmtBytes(lcBrowserBytes)}${lcBrowserItems ? ` • ${lcBrowserItems}` : ''}</b></div>`);
+    const html = rows.join('');
+    if (list.dataset.sig !== html) { list.innerHTML = html; list.dataset.sig = html; }
+    document.getElementById('lcTotal').textContent = fmtBytes(total);
+    document.getElementById('lcCount').textContent = `${items.toLocaleString('id-ID')} item`;
+    lcLast = { total, items };
+  }
+  async function refreshLocalCacheStats() {
+    await lcReadBrowserCache();
+    updateLocalCacheStats();
+  }
+  setInterval(() => {
+    const sec = document.getElementById('tab-settings');
+    if (sec && !sec.classList.contains('hidden') && !document.hidden) refreshLocalCacheStats();
+  }, 2000);
+  window.addEventListener('storage', updateLocalCacheStats);
+
+  function askClearLocalCache() {
+    refreshLocalCacheStats().then(() => {
+      document.getElementById('clearLocalSummary').textContent = `${fmtBytes(lcLast.total)} • ${lcLast.items.toLocaleString('id-ID')} item akan dihapus`;
+      const card = document.getElementById('clearLocalCacheModalCard');
+      card.classList.remove('closing');
+      document.getElementById('btnConfirmClearLocal').disabled = false;
+      document.getElementById('btnCancelClearLocal').disabled = false;
+      document.getElementById('clearLocalCacheModal').classList.add('open');
+    });
+  }
+  function closeClearLocalCache() {
+    document.getElementById('clearLocalCacheModal').classList.remove('open');
+  }
+  async function executeClearLocalCache() {
+    document.getElementById('btnConfirmClearLocal').disabled = true;
+    document.getElementById('btnCancelClearLocal').disabled = true;
+    try {
+      LOCAL_CACHE_KEYS.forEach(c => { try { localStorage.removeItem(c.key); } catch {} });
+      try { sessionStorage.clear(); } catch {}
+      if ('caches' in window) { const names = await caches.keys(); await Promise.all(names.map(n => caches.delete(n))); }
+      termHist.length = 0;
+      Object.keys(termFreq).forEach(k => delete termFreq[k]);
+      Object.keys(termDirCache).forEach(k => delete termDirCache[k]);
+      termListCache = null;
+    } catch {}
+    closeClearLocalCache();
+    await refreshLocalCacheStats();
+    toast('Cache lokal dihapus', 'ok');
+  }
+
+  /* ---------- TOMBOL SCROLL NAIK / TURUN ---------- */
+  (function initScrollFab() {
+    const fab = document.getElementById('scrollFab');
+    const up = document.getElementById('fabUp');
+    const down = document.getElementById('fabDown');
+    if (!fab) return;
+    let lastY = window.scrollY, hideTimer = null, ticking = false, hovering = false;
+
+    const evaluate = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const onList = typeof activeTabName !== 'undefined' && activeTabName === 'list';
+      const dy = y - lastY;
+      lastY = y;
+      if (!onList || max < 500) { fab.classList.remove('show'); return; }
+      if (Math.abs(dy) < 4) return;
+      up.classList.toggle('off', y < 160);
+      down.classList.toggle('off', max - y < 160);
+      up.classList.toggle('lead', dy < 0);
+      down.classList.toggle('lead', dy > 0);
+      fab.classList.add('show');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => { if (!hovering) fab.classList.remove('show'); }, 1800);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(evaluate); } }, { passive: true });
+    fab.addEventListener('pointerenter', () => { hovering = true; clearTimeout(hideTimer); });
+    fab.addEventListener('pointerleave', () => { hovering = false; hideTimer = setTimeout(() => fab.classList.remove('show'), 1200); });
+    window.fabScroll = (dir) => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: dir === 'up' ? 0 : max, behavior: 'smooth' });
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => fab.classList.remove('show'), 1800);
+    };
+  })();
 
   /* ---------- RESIZE BAR UNTUK KOLOM LINK ---------- */
   function applyLinkHeight(px, save = true) {
@@ -3621,6 +3900,48 @@
     const bin = atob(b64.replace(/\s/g, ''));
     const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
     return new TextDecoder().decode(bytes);
+  }
+
+
+  /* Jumlah chapter baru (belum dibaca) per komik, diambil dari notifikasi */
+  function getNewChInfo(mangaId) {
+    let items;
+    try { items = nfItems; } catch { return null; } // belum diinisialisasi saat render pertama
+    if (!Array.isArray(items) || !items.length) return null;
+    const read = nfReadGet();
+    const seenIds = new Set();
+    const nums = [];
+    items.forEach(it => {
+      if (it.mangaId !== mangaId || read.has(it.id)) return;
+      (it.chapters || []).forEach(c => {
+        const k = c.id || `${it.id}:${c.ch}`;
+        if (seenIds.has(k)) return;
+        seenIds.add(k);
+        nums.push(c.ch);
+      });
+    });
+    if (!nums.length) return null;
+    const numeric = nums.map(Number).filter(n => Number.isFinite(n));
+    const lo = numeric.length ? Math.min(...numeric) : nums[0];
+    const hi = numeric.length ? Math.max(...numeric) : nums[nums.length - 1];
+    return { count: nums.length, range: lo === hi ? `Ch ${hi}` : `Ch ${lo} – Ch ${hi}` };
+  }
+  function newChBadgeHtml(mangaId) {
+    const n = getNewChInfo(mangaId);
+    if (!n || n.count < 2) return '';
+    return `<span class="ch-new" title="${esc(n.range)} • belum dibaca">+${n.count} baru</span>`;
+  }
+  let nfListBadgeSig = '';
+  function nfSyncListBadges() {
+    if (typeof renderList !== 'function') return;
+    const sig = (stateData?.meta ? Object.keys(stateData.meta) : []).map(id => {
+      const n = getNewChInfo(id);
+      return n ? `${id}:${n.count}:${n.range}` : '';
+    }).filter(Boolean).join('|');
+    if (sig === nfListBadgeSig) return;
+    nfListBadgeSig = sig;
+    lastListSignature = '';
+    renderList();
   }
 
   function getLatestInfo(id) {
@@ -4070,6 +4391,8 @@
       }
     });
 
+    if (name === 'settings') refreshLocalCacheStats();
+    if (name !== 'list') { const f = document.getElementById('scrollFab'); if (f) f.classList.remove('show'); }
     if (name === 'list') {
       requestAnimationFrame(() => updatePillIndicator(null, false));
     } else if (name === 'add') {
@@ -4717,7 +5040,7 @@
       filtered.length === 0 ? 'empty' : filtered.map(item => {
         const m = stateData.meta?.[item.id] || {};
         const latest = getLatestInfo(item.id);
-        return `${item.id}:${m.title || ''}:${m.status || ''}:${m.origLang || ''}:${latest?.chNum || ''}:${latest?.ts || 0}:${latest?.group || ''}`;
+        return `${item.id}:${m.title || ''}:${m.status || ''}:${m.origLang || ''}:${latest?.chNum || ''}:${latest?.ts || 0}:${latest?.group || ''}:${getNewChInfo(item.id)?.count || 0}`;
       }).join('|')
     ].join('::');
 
@@ -4760,7 +5083,7 @@
         let timeHtml = '';
         if (latest && !latest.noneFound && latest.ts) {
           const chTxt = latest.chNum && latest.chNum !== 'Oneshot' ? `Ch. ${esc(latest.chNum)}` : 'Oneshot';
-          chBadgeHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>`;
+          chBadgeHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>${newChBadgeHtml(item.id)}`;
           timeHtml = `
             <span class="grid-time ${isFresh ? 'fresh' : ''}">
               ${ICONS.clock}
@@ -4854,7 +5177,7 @@
       let timePartHtml = '';
       if (latest && !latest.noneFound && latest.ts) {
         const chTxt = latest.chNum && latest.chNum !== 'Oneshot' ? `Ch. ${esc(latest.chNum)}` : 'Oneshot';
-        chPillHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>`;
+        chPillHtml = `<span class="ch-badge ${isFresh ? 'fresh' : ''}">${chTxt} (${targetLangUpper})</span>${newChBadgeHtml(item.id)}`;
         timePartHtml = `
           <span class="meta-chip ${isFresh ? 'fresh' : ''}">
             ${ICONS.clock}
@@ -6372,7 +6695,9 @@ async function termFetchJobLogs(run) {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    res.push({ job, lines: (await r.text()).split(/\r?\n/).map(l => l.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s?/, '')) });
+    const raw = (await r.text()).split(/\r?\n/);
+    const ts = raw.map(l => { const m = l.match(/^(\d{4}-\d\d-\d\dT[\d:.]+Z)/); return m ? Date.parse(m[1]) : null; });
+    res.push({ job, lines: raw.map(l => l.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s?/, '')), ts });
   }
   if (!res.length) throw new Error('no job');
   return res;
@@ -6406,19 +6731,175 @@ const TERM_ERR_RE = /(✖|❌|⚠|\berror\b|\bfail(ed|ure)?\b|exception|denied|f
 function termLogCls(l) {
   return /^\s*(✔|✓)/.test(l) ? 'ok' : /^\s*(✖|❌)/.test(l) ? 'err' : /^\s*(⚠|ℹ)/.test(l) ? 'warn' : /^▸ /.test(l) ? 'info' : '';
 }
+/* ---------- log penuh: grup ▸ bisa dibuka/tutup seperti di GitHub ---------- */
+function termLineEl(text, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'tl ' + cls;
+  d.innerHTML = cls === '' ? termRich(text === '' ? ' ' : text) : hlEsc(text === '' ? '\u200b' : text);
+  return d;
+}
+function termLogNodes(lines, ts) {
+  const nodes = [];
+  let cur = null;
+  const push = (n) => (cur ? cur.kids : nodes).push(n);
+  lines.forEach((l, i) => {
+    const t = ts ? ts[i] : null;
+    if (l.startsWith('##[endgroup]')) { cur = null; return; }
+    if (l.startsWith('##[group]')) {
+      cur = { type: 'group', name: l.slice(9) || '(grup)', kids: [], t, bad: false };
+      nodes.push(cur);
+      return;
+    }
+    let text, cls = '', bad = false;
+    if (l.startsWith('##[error]')) { text = '✖ ' + l.slice(9); cls = 'err'; bad = true; }
+    else if (l.startsWith('##[warning]')) { text = '⚠ ' + l.slice(11); cls = 'warn'; bad = true; }
+    else if (l.startsWith('##[command]')) { text = '$ ' + l.slice(11); cls = 'dim'; }
+    else if (l.startsWith('##[')) return;
+    else if (!l.trim()) return;
+    else { text = l; cls = termLogCls(l); }
+    if (bad && cur) cur.bad = true;
+    push({ type: 'line', text, cls, bad, t });
+  });
+  return nodes;
+}
+function termNodeLeafCount(n) { return n.type === 'group' ? n.kids.length : 1; }
+function termNodesFilterErr(nodes) {
+  const isErr = (n) => n.bad || TERM_ERR_RE.test(n.text);
+  const out = [];
+  nodes.forEach(n => {
+    if (n.type === 'group') {
+      const kids = n.kids.filter(isErr);
+      if (kids.length) out.push({ ...n, kids, bad: true });
+    } else if (isErr(n)) out.push(n);
+  });
+  return out;
+}
+function termNodesTail(nodes, cap) {
+  let total = nodes.reduce((a, n) => a + termNodeLeafCount(n), 0);
+  let skip = Math.max(0, total - cap);
+  if (!skip) return { nodes, hidden: 0, total };
+  const out = [];
+  nodes.forEach(n => {
+    if (skip <= 0) { out.push(n); return; }
+    if (n.type === 'group') {
+      const drop = Math.min(skip, n.kids.length);
+      skip -= drop;
+      if (drop < n.kids.length) out.push({ ...n, kids: n.kids.slice(drop) });
+    } else skip--;
+  });
+  return { nodes: out, hidden: total - cap, total };
+}
+function termGroupEl(title, metaTxt, cls, open) {
+  const g = document.createElement('div');
+  g.className = 'tg' + (open ? ' open' : '');
+  const h = document.createElement('div');
+  h.className = 'tl tgh ' + cls;
+  h.innerHTML = `<span class="tgc">▸</span>${hlEsc(title)}${metaTxt ? ` <span class="tgm">${hlEsc(metaTxt)}</span>` : ''}`;
+  const b = document.createElement('div');
+  b.className = 'tgb';
+  h.onclick = () => g.classList.toggle('open');
+  g.appendChild(h); g.appendChild(b);
+  return { g, b };
+}
+function termRenderNodes(nodes, parent, openAll) {
+  nodes.forEach(n => {
+    if (n.type === 'line') { parent.appendChild(termLineEl(n.text, n.cls)); return; }
+    const { g, b } = termGroupEl(n.name, `(${n.kids.length})`, n.bad ? 'err' : 'info', openAll || n.bad);
+    if (n.bad) g.classList.add('bad');
+    n.kids.forEach(k => b.appendChild(termLineEl(k.text, k.cls)));
+    parent.appendChild(g);
+  });
+}
+function termToggleAll(root, open) {
+  root.querySelectorAll('.tg').forEach(g => g.classList.toggle('open', open));
+}
+async function termShowRunLogTree(run, o) {
+  const logs = await termFetchJobLogs(run);
+  const jobsRes = o.steps ? await ghApi(`/actions/runs/${run.id}/jobs`) : null;
+  const root = document.createElement('div');
+  root.className = 'tlroot';
+  let leafTotal = 0, leafHidden = 0;
+  const many = logs.length > 1;
+
+  logs.forEach(({ job, lines, ts }) => {
+    let nodes = termLogNodes(lines, ts);
+    if (o.err) nodes = termNodesFilterErr(nodes);
+    const cap = o.tail ? Math.min(o.tail, 5000) : 1500;
+    const tl = termNodesTail(nodes, cap);
+    leafTotal += tl.total; leafHidden += tl.hidden;
+    nodes = tl.nodes;
+    if (!nodes.length) return;
+
+    if (many) root.appendChild(termLineEl(`🧩 JOB ${job.name}: ${job.conclusion || job.status}`, 'info'));
+
+    if (!o.steps) { termRenderNodes(nodes, root, !!o.err); return; }
+
+    /* -s -a : kelompokkan per step (status + durasi), lalu grup di dalamnya */
+    const steps = ((jobsRes?.jobs || []).find(j => j.id === job.id)?.steps || []);
+    const starts = steps.map(s => (s.started_at ? Date.parse(s.started_at) : null));
+    const bucket = steps.map(() => []);
+    let lastIdx = 0;
+    nodes.forEach(n => {
+      let idx = lastIdx;
+      if (n.t != null) {
+        idx = -1;
+        for (let i = 0; i < steps.length; i++) if (starts[i] != null && starts[i] <= n.t) idx = i;
+        if (idx < 0) idx = lastIdx;
+      }
+      lastIdx = idx;
+      (bucket[idx] || bucket[0] || []).push(n);
+    });
+    steps.forEach((s, i) => {
+      const d = termDur(s.started_at, s.completed_at);
+      const label = `${termConcEmoji(s.conclusion)} ${s.number}. ${s.name}`;
+      if (!bucket[i].length) {
+        if (!o.err) root.appendChild(termLineEl(`  ${label}${d ? '  (' + d + ')' : ''}`, s.conclusion === 'failure' ? 'err' : 'dim'));
+        return;
+      }
+      const failed = s.conclusion === 'failure';
+      const { g, b } = termGroupEl(label, d ? `(${d})` : '', failed ? 'err' : '', failed || !!o.err);
+      if (failed) g.classList.add('bad');
+      termRenderNodes(bucket[i], b, !!o.err);
+      root.appendChild(g);
+    });
+  });
+
+  if (!root.childNodes.length) {
+    if (o.err) return termPrint('✅ Tidak ada baris error / warning di log run ini.', 'ok');
+    throw new Error('kosong');
+  }
+
+  const label = [o.steps ? 'step' : '', o.err ? 'error / warning' : 'log penuh'].filter(Boolean).join(' + ');
+  termPrint(`📜 ─── ${label} ───`, 'dim');
+  if (leafHidden) termPrint(`… ${leafHidden} baris awal disembunyikan (total ${leafTotal}) • pakai: logs ${o.steps ? '-s ' : ''}-a ${o.err ? '-e ' : ''}-t ${Math.min(leafTotal, 5000)}`, 'dim');
+  const bar = termPrintHtml(`<span class="hk">▾</span> buka semua   <span class="hk">▸</span> tutup semua  <span class="hc">(ketuk judul ▸ untuk buka/tutup)</span>`, 'dim');
+  bar.classList.add('row');
+  bar.onclick = () => { const anyClosed = root.querySelector('.tg:not(.open)'); termToggleAll(root, !!anyClosed); };
+  termEl('termLines').appendChild(root);
+  termScrollTo(root, true);
+  termPrint('─────────────────────────', 'dim');
+}
+
 async function termShowRunLog(run, o = {}) {
-  if (o.steps) return termShowSteps(run);
   try {
+    /* -a (boleh digabung -s / -e / -t) : log penuh dengan grup ▸ yang bisa dibuka/tutup */
+    if (o.all) return await termShowRunLogTree(run, o);
+
+    /* -s saja : status & durasi tiap step (+ baris error kalau digabung -e) */
+    if (o.steps) {
+      await termShowSteps(run);
+      if (!o.err) return;
+    }
+
     const logs = await termFetchJobLogs(run);
     let rows = [];
     const many = logs.length > 1;
     logs.forEach(({ job, lines }, idx) => {
-      if (!o.all && !o.err && idx > 0) return;
-      if (o.all || o.err) {
+      if (!o.err && idx > 0) return;
+      if (o.err) {
         if (many) rows.push({ t: `🧩 JOB ${job.name}: ${job.conclusion || job.status}`, c: 'info' });
-        const full = termLogFull(lines);
-        if (o.err) full.filter(l => TERM_ERR_RE.test(l) && !/^▸ /.test(l)).forEach(l => rows.push({ t: l, c: /^\s*(⚠)|\bwarn/i.test(l) && !/✖|❌|error|fail/i.test(l) ? 'warn' : 'err' }));
-        else full.forEach(l => rows.push({ t: l, c: termLogCls(l) }));
+        termLogFull(lines).filter(l => TERM_ERR_RE.test(l) && !/^▸ /.test(l)).forEach(l =>
+          rows.push({ t: l, c: /^\s*(⚠)|\bwarn/i.test(l) && !/✖|❌|error|fail/i.test(l) ? 'warn' : 'err' }));
       } else {
         termLogCore(lines).forEach(l => rows.push({ t: l, c: termLogCls(l) }));
       }
@@ -6428,12 +6909,11 @@ async function termShowRunLog(run, o = {}) {
       throw new Error('kosong');
     }
     const total = rows.length;
-    const cap = o.tail ? Math.min(o.tail, 2000) : (o.all || o.err ? 400 : 0);
+    const cap = o.tail ? Math.min(o.tail, 5000) : (o.err ? 400 : 0);
     let hidden = 0;
     if (cap && rows.length > cap) { hidden = rows.length - cap; rows = rows.slice(-cap); }
-    const label = o.err ? 'error / warning' : o.all ? 'log penuh' : 'output watcher.js';
-    termPrint(`📜 ─── ${label} ───`, 'dim');
-    if (hidden) termPrint(`… ${hidden} baris di atas disembunyikan (total ${total}) • pakai: logs ${o.all ? '-a ' : o.err ? '-e ' : ''}-t ${Math.min(total, 2000)}`, 'dim');
+    termPrint(`📜 ─── ${o.err ? 'error / warning' : 'output watcher.js'} ───`, 'dim');
+    if (hidden) termPrint(`… ${hidden} baris di atas disembunyikan (total ${total}) • pakai: logs ${o.err ? '-e ' : ''}-t ${Math.min(total, 5000)}`, 'dim');
     rows.forEach(r => termPrint(r.t, r.c));
     termPrint('─────────────────────────', 'dim');
   } catch {
@@ -6442,18 +6922,103 @@ async function termShowRunLog(run, o = {}) {
   }
 }
 function termLogsOpts(args) {
-  const o = { run: null, steps: false, all: false, err: false, tail: 0 };
+  const o = { run: null, steps: false, all: false, err: false, tail: 0, follow: false };
+  const long = { '--steps': 's', '--all': 'a', '--err': 'e', '--errors': 'e', '--tail': 't', '--follow': 'f', '--live': 'f' };
+  const flags = [];
+  const vals = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i].toLowerCase();
-    if (a === '-s' || a === '--steps') o.steps = true;
-    else if (a === '-a' || a === '--all') o.all = true;
-    else if (a === '-e' || a === '--err' || a === '--errors') o.err = true;
-    else if (a === '-t' || a === '--tail') { o.tail = Math.max(1, parseInt(args[++i], 10) || 50); }
-    else if (/^#?\d+$/.test(a)) o.run = parseInt(a.replace('#', ''), 10);
-    else throw new Error(`Opsi tidak dikenal: ${args[i]}  (opsi: -s -a -e -t N, atau nomor run)`);
+    if (long[a]) flags.push(long[a]);
+    else if (/^-[saef]*t?\d*$/.test(a) && a.length > 1 && !/^-\d+$/.test(a)) {
+      // gabungan: -sa, -ae, -sat 50, -t50
+      const m = a.match(/^-([saef]*)(t?)(\d*)$/);
+      m[1].split('').forEach(c => flags.push(c));
+      if (m[2]) { flags.push('t'); if (m[3]) vals.push(m[3]); }
+      else if (m[3]) throw new Error(`Opsi tidak dikenal: ${args[i]}`);
+    }
+    else if (/^#?\d+$/.test(a)) {
+      if (flags[flags.length - 1] === 't' && vals.length < flags.filter(f => f === 't').length) vals.push(a.replace('#', ''));
+      else o.run = parseInt(a.replace('#', ''), 10);
+    }
+    else throw new Error(`Opsi tidak dikenal: ${args[i]}  (opsi: -s -a -e -f -t N, boleh digabung mis. -sa / -s -a -e, atau nomor run)`);
   }
+  flags.forEach(f => { if (f === 's') o.steps = true; else if (f === 'a') o.all = true; else if (f === 'e') o.err = true; else if (f === 'f') o.follow = true; });
+  if (flags.includes('t')) o.tail = Math.max(1, parseInt(vals[0], 10) || 50);
   return o;
 }
+
+/* ---------- LIVE: ikuti run yang sedang berjalan (step berjalan + timer detik) ---------- */
+const TERM_SPIN = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+function termFmtSec(sec) { return sec >= 60 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${sec}s`; }
+async function termFollowRun(run) {
+  let stop = false;
+  const head = termPrintHtml('', 'info row');
+  head.onclick = () => { stop = true; };
+  const root = document.createElement('div');
+  termEl('termLines').appendChild(root);
+  const els = new Map();
+  let jobs = [], cur = run, lastPoll = 0, tick = 0, lastSig = '';
+  const t0 = Date.now();
+  const scrollEnd = () => { const o = termEl('termOut'); o.scrollTop = o.scrollHeight; };
+
+  const el = (key) => {
+    let e = els.get(key);
+    if (!e) { e = document.createElement('div'); e.className = 'tl'; root.appendChild(e); els.set(key, e); }
+    return e;
+  };
+  const paint = () => {
+    tick++;
+    const st = cur.status === 'completed' ? (cur.conclusion || 'completed') : cur.status;
+    const secRun = Math.max(0, Math.round((Date.now() - Date.parse(cur.run_started_at || cur.created_at || Date.now())) / 1000));
+    head.innerHTML = `<span class="hk">●</span> LIVE • run #${hlEsc(String(cur.run_number))} • ${hlEsc(st)} • ${termFmtSec(secRun)} <span class="hc">(ketuk untuk berhenti mengikuti)</span>`;
+    let sig = '';
+    jobs.forEach(job => {
+      const je = el('job' + job.id);
+      je.className = 'tl info';
+      je.textContent = `🧩 JOB ${job.name}: ${job.conclusion || job.status}`;
+      (job.steps || []).forEach(s => {
+        const e = el(job.id + ':' + s.number);
+        let icon, d = '', cls;
+        if (s.status === 'completed') {
+          icon = termConcEmoji(s.conclusion); d = termDur(s.started_at, s.completed_at);
+          cls = s.conclusion === 'failure' ? 'err' : s.conclusion === 'skipped' ? 'dim' : 'ok';
+        } else if (s.status === 'in_progress') {
+          icon = TERM_SPIN[tick % TERM_SPIN.length];
+          d = s.started_at ? termFmtSec(Math.max(0, Math.round((Date.now() - Date.parse(s.started_at)) / 1000))) : '';
+          cls = 'info';
+        } else { icon = '⚪'; cls = 'dim'; }
+        e.className = 'tl ' + cls;
+        e.textContent = `  ${icon} ${s.number}. ${s.name}${d ? '  (' + d + ')' : ''}`;
+        sig += s.number + s.status + (s.conclusion || '');
+      });
+    });
+    if (sig !== lastSig) { lastSig = sig; scrollEnd(); }
+  };
+
+  while (!stop && Date.now() - t0 < 12 * 60 * 1000) {
+    if (Date.now() - lastPoll >= 2500) {
+      lastPoll = Date.now();
+      try {
+        const [r, j] = await Promise.all([ghApi(`/actions/runs/${run.id}`), ghApi(`/actions/runs/${run.id}/jobs`)]);
+        if (r) cur = r;
+        if (j?.jobs) jobs = j.jobs;
+      } catch {}
+    }
+    paint();
+    if (cur.status === 'completed') {
+      await new Promise(r => setTimeout(r, 400));
+      try { const j = await ghApi(`/actions/runs/${run.id}/jobs`); if (j?.jobs) jobs = j.jobs; } catch {}
+      paint();
+      break;
+    }
+    await new Promise(r => setTimeout(r, 250));
+  }
+  if (stop && cur.status !== 'completed') {
+    termPrint('⏹ Berhenti mengikuti (run tetap berjalan di GitHub). Lihat lagi: logs', 'warn');
+  }
+  return cur;
+}
+
 async function dispatchAndWatch(argStr) {
   const body = { ref: 'main' };
   if (argStr) body.inputs = { args: argStr };
@@ -6466,19 +7031,18 @@ async function dispatchAndWatch(argStr) {
     throw e;
   }
   termPrint(`🚀 node watcher.js ${argStr}`.trim() + '  →  GitHub Actions', 'info');
-  let last = '';
   for (let i = 0; i < 45; i++) {
-    await new Promise(r => setTimeout(r, 4000));
+    await new Promise(r => setTimeout(r, 3000));
     const r = await ghApi('/actions/runs?per_page=1');
     const x = r?.workflow_runs?.[0];
     if (!x || x.id === prev) continue;
-    if (x.status !== last) { last = x.status; termPrint(`  ⏳ #${x.run_number} • ${x.status}`, 'dim'); }
-    if (x.status === 'completed') {
-      await termShowRunLog(x);
-      termPrint(`${x.conclusion === 'success' ? '✅' : '❌'} Selesai: ${x.conclusion}`, x.conclusion === 'success' ? 'ok' : 'err');
+    const fin = await termFollowRun(x);
+    if (fin.status === 'completed') {
+      await termShowRunLog(fin);
+      termPrint(`${fin.conclusion === 'success' ? '✅' : '❌'} Selesai: ${fin.conclusion}`, fin.conclusion === 'success' ? 'ok' : 'err');
       await loadAll(false);
-      return;
     }
+    return;
   }
   termPrint('⏱️ Timeout, cek lagi pakai: logs', 'warn');
 }
@@ -6692,7 +7256,7 @@ const TERM = {
       const e = c === 'success' ? '✅' : c === 'failure' ? '❌' : c === 'cancelled' ? '🚫' : '⏳';
       termPrint(`${e} #${x.run_number}  ${c.padEnd(11)} ${formatWibTime(x.updated_at)}`, c === 'success' ? 'ok' : c === 'failure' ? 'err' : 'warn', `logs ${x.run_number}`);
     });
-    termPrint('💡 Ketuk run untuk lihat lognya • logs <no> -s | -a | -e', 'dim');
+    termPrint('💡 Ketuk run untuk lihat lognya • logs <no> -s -a -e (boleh digabung, mis. -sa)', 'dim');
   },
 
   logs: async (args) => {
@@ -6708,7 +7272,65 @@ const TERM = {
       if (!run) return termPrint('📭 Belum ada run', 'err');
     }
     termRunHeader(run);
+    if (run.status !== 'completed') {
+      termPrint('🔴 Run masih berjalan, mengikuti secara live…', 'info');
+      const fin = await termFollowRun(run);
+      if (fin.status !== 'completed') return;
+      termPrint(`${fin.conclusion === 'success' ? '✅' : '❌'} Selesai: ${fin.conclusion}`, fin.conclusion === 'success' ? 'ok' : 'err');
+      return termShowRunLog(fin, o.follow ? { ...o, steps: false } : o);
+    }
     await termShowRunLog(run, o);
+  },
+
+
+  commits: async (args) => {
+    let n = 10, sha = null, desc = false, web = false;
+    for (const a of args) {
+      const x = a.toLowerCase();
+      if (x === '-d' || x === '--desc') desc = true;
+      else if (x === '-w' || x === '--web') web = true;
+      else if (x === '-dw' || x === '-wd') { desc = true; web = true; }
+      else if (/^\d{1,2}$/.test(x)) n = Math.min(50, Math.max(1, parseInt(x, 10)));
+      else if (/^[0-9a-f]{4,40}$/.test(x)) sha = x;
+      else return termPrint(`✖ Opsi tidak dikenal: ${a}  (pakai: commits [jumlah] [-d] [-w] [sha])`, 'err');
+    }
+    const { owner, repo } = getAuth();
+    if (sha) {
+      const c = await ghApi(`/commits/${sha}`);
+      if (!c) return termPrint(`📭 Commit ${sha} tidak ditemukan.`, 'err');
+      const [subject, ...rest] = (c.commit?.message || '').split('\n');
+      termPrint(`🔖 Commit ${c.sha.slice(0, 7)}`, 'info');
+      termKV('💬', 'Judul', subject);
+      termKV('👤', 'Author', (c.commit?.author?.name || '-') + (c.author?.login ? ` (@${c.author.login})` : ''));
+      termKV('🕒', 'Waktu', termFmtDt(c.commit?.author?.date));
+      termKV('🔑', 'SHA', c.sha);
+      if (c.stats) termKV('📊', 'Perubahan', `+${c.stats.additions} −${c.stats.deletions} • ${(c.files || []).length} file`);
+      const body = rest.join('\n').trim();
+      if (body) {
+        termPrint('📝 Deskripsi', 'info');
+        body.split('\n').forEach(l => termPrint(l));
+      } else termPrint('(tanpa deskripsi)', 'dim');
+      if ((c.files || []).length) {
+        termPrint('📄 File', 'info');
+        c.files.forEach(f => termPrint(`  ${f.status === 'added' ? '➕' : f.status === 'removed' ? '➖' : '✏️'} ${f.filename}  +${f.additions} −${f.deletions}`, 'dim'));
+      }
+      termPrint(`🔗 https://github.com/${owner}/${repo}/commit/${c.sha}`, 'dim');
+      return;
+    }
+    const per = web ? 50 : n;
+    const list = await ghApi(`/commits?per_page=${per}`);
+    let rows = Array.isArray(list) ? list : [];
+    if (web) rows = rows.filter(c => /^web:/i.test(c.commit?.message || '')).slice(0, n);
+    if (!rows.length) return termPrint('📭 Tidak ada commit.', 'warn');
+    termPrint(`🕘 ${rows.length} commit terakhir${web ? ' (hanya dari web)' : ''}`, 'info');
+    rows.forEach(c => {
+      const [subject, ...rest] = (c.commit?.message || '').split('\n');
+      const body = rest.join('\n').trim();
+      const cls = /^web:/i.test(subject) ? 'ok' : /^chore:/i.test(subject) ? '' : 'dim';
+      termPrint(`${c.sha.slice(0, 7)}  ${termFmtDt(c.commit?.author?.date).replace(' WIB', '')}  ${subject}`, cls || 'dim', `commits ${c.sha.slice(0, 7)}`);
+      if (desc && body) body.split('\n').forEach(l => termPrint('     ' + l, 'dim'));
+    });
+    termPrint('💡 Ketuk commit untuk lihat detail & deskripsi • commits -d (deskripsi semua) • commits -w (hanya web) • commits 20', 'dim');
   },
 
   secrets: async () => {
@@ -6758,9 +7380,9 @@ const TERM = {
     termPrintHtml(termCodeHtml('response.json', JSON.stringify(r, null, 2), false), 'code', null, true);
   }
 };
-const TERM_ALIAS = { ls: 'list', rm: 'remove', cls: 'clear', tree: 'files', detail: 'info' };
+const TERM_ALIAS = { ls: 'list', rm: 'remove', cls: 'clear', tree: 'files', detail: 'info', commit: 'commits', history: 'commits' };
 const TERM_GROUPS = [
-  ['📡', 'MONITOR', ['status', 'list', 'info', 'runs', 'logs']],
+  ['📡', 'MONITOR', ['status', 'list', 'info', 'runs', 'logs', 'commits']],
   ['🚀', 'JALANKAN', ['run']],
   ['🛠️', 'KELOLA KOMIK', ['search', 'add', 'remove', 'reset', 'clean']],
   ['🗂️', 'REPO & GITHUB', ['files', 'cat', 'gh', 'secrets']],
@@ -6774,7 +7396,8 @@ const TERM_META = {
   list: { i: 'list', e: '📚', u: 'list  (alias: ls)', d: 'Daftar judul komik yang dipantau. Ketuk judul untuk detail.', sub: [['list -v', 'Tambah status baseline & ID.']], v: ['list -v'], btns: [{ l: 'list', c: 'list', m: 'run' }] },
   info: { i: 'list', e: '🔍', u: 'info <no | judul | id>  (alias: detail)', a: '<no | judul | id>', d: 'Detail satu komik: ID, baseline, chapter terbaru, genre, dan link.' },
   runs: { i: 'history', e: '🕘', u: 'runs', d: '5 run GitHub Actions terakhir beserta hasilnya.', btns: [{ l: 'runs', c: 'runs', m: 'run' }] },
-  logs: { i: 'filetext', e: '📜', u: 'logs [run#] [-s | -a | -e] [-t N]', d: 'Log run terakhir (atau run nomor tertentu). -s status & durasi tiap step, -a log penuh, -e hanya error/warning, -t N ambil N baris terakhir.', v: ['logs -s', 'logs -e', 'logs -a'], sub: [['logs -s', 'Status & durasi tiap step.'], ['logs -a', 'Log penuh semua step.'], ['logs -e', 'Hanya baris error / warning.'], ['logs 12 -t 50', 'Run #12, 50 baris terakhir.']], btns: [{ l: 'logs', c: 'logs', m: 'run' }] },
+  commits: { i: 'history', e: '🧾', u: 'commits [jumlah] [-d] [-w] [sha]  (alias: commit)', a: '[jumlah] [sha]', d: 'Lihat commit repo. Ketuk commit untuk detail + deskripsi lengkap + file yang berubah. -d tampilkan deskripsi, -w hanya commit dari web.', v: ['commits -d', 'commits -w', 'commits 20'], sub: [['commits -d', 'Tampilkan deskripsi tiap commit.'], ['commits -w', 'Hanya commit dari web (add / remove / sync).'], ['commits <sha>', 'Detail satu commit.']], btns: [{ l: 'commits', c: 'commits', m: 'run' }] },
+  logs: { i: 'filetext', e: '📜', u: 'logs [run#] [-s] [-a] [-e] [-f] [-t N]', d: 'Log run terakhir (atau run nomor tertentu). Kalau run masih berjalan, otomatis diikuti LIVE (step berjalan + timer). Flag boleh digabung: -s status & durasi step, -a log penuh (grup ▸ bisa dibuka/tutup), -e hanya error/warning, -t N ambil N baris terakhir.', v: ['logs -s', 'logs -e', 'logs -a', 'logs -sa'], sub: [['logs -s', 'Status & durasi tiap step.'], ['logs -a', 'Log penuh, grup ▸ bisa dibuka/tutup.'], ['logs -sa', 'Log penuh dikelompokkan per step (status + durasi).'], ['logs -ae', 'Hanya baris error / warning dari log penuh.'], ['logs -t 50', '50 baris terakhir.'], ['logs -f', 'Ikuti run yang sedang berjalan (live).']], btns: [{ l: 'logs', c: 'logs', m: 'run' }] },
   run: {
     i: 'play', e: '🚀', u: 'run  |  node watcher.js', d: 'Jalankan watcher sekarang di GitHub Actions. Notif Discord terkirim kalau ada chapter baru.',
     v: ['run --dry-run', 'run --test'],
@@ -6875,7 +7498,8 @@ let termFreq = {};
 try { termFreq = JSON.parse(localStorage.getItem('term_freq') || '{}') || {}; } catch {}
 const termDirCache = {};
 const TERM_FLAGS = {
-  logs: [['-s', 'Status & durasi tiap step'], ['-a', 'Log penuh semua step'], ['-e', 'Hanya baris error / warning'], ['-t', 'Ambil N baris terakhir (mis. -t 50)']],
+  logs: [['-s', 'Status & durasi tiap step'], ['-a', 'Log penuh (grup ▸ bisa dibuka/tutup)'], ['-sa', 'Log penuh per step + status'], ['-e', 'Hanya baris error / warning'], ['-t', 'Ambil N baris terakhir (mis. -t 50)'], ['-f', 'Ikuti run yang sedang berjalan (live)']],
+  commits: [['-d', 'Tampilkan deskripsi commit'], ['-w', 'Hanya commit dari web']],
   run: [['--dry-run', 'Cek tanpa kirim notif & tanpa ubah state'], ['--test', 'Kirim embed contoh ke Discord']],
   list: [['-v', 'Tampilkan status baseline & ID']],
   cat: [['-n', 'Tampilkan nomor baris']],
@@ -7248,12 +7872,14 @@ termSyncTools();
 termBanner();
   applyCoverAnimState(coverAnimEnabled, false);
   applyHideBtnState('copy', localStorage.getItem(HIDE_BTN.copy.key) === '1', false);
+  applyHideBtnState('link', localStorage.getItem(HIDE_BTN.link.key) === '1', false);
   applyHideBtnState('del', localStorage.getItem(HIDE_BTN.del.key) === '1', false);
   initLinkResizeHandle();
   initDropdowns();
   updateTabIndicator(document.querySelector('.tab.active'));
   updatePillIndicator(document.querySelector('.pill.active'), false);
   setViewMode(viewMode);
+  refreshLocalCacheStats();
   /* ================= UPDATE & NOTIFIKASI (LONCENG) ================= */
   const NF_PATH = '/contents/watcher_updates.json';
   const NF_BASE_TITLE = document.title;
@@ -7404,6 +8030,7 @@ termBanner();
         : `<div class="nf-empty">${bellSvg}<b>Belum ada update tercatat</b>Chapter baru yang dideteksi bot bakal muncul di sini.</div>`;
     }
     nfBell(st);
+    try { nfSyncListBadges(); } catch {}
   }
 
   let nfQuiet = false;
